@@ -21,6 +21,28 @@ RSpec.describe "Email confirmation" do
   end
 
   describe "POST auth/confirm_email" do
+    # End to end, with the token the EMAIL carries rather than the column, so
+    # the spec fails if what is stored ever stops being what is sent (Devise
+    # versions that store only a digest of it, for instance).
+    it "confirms with the token from the emailed link" do
+      emailed = nil
+      allow(IdentityMailer).to receive(:confirmation_instructions).and_wrap_original do |original, *args|
+        emailed = args[1]
+        original.call(*args)
+      end
+
+      post "/api/apps/#{client.client_id}/auth/sign_up",
+           params: { user: { email: "fresh@example.com", password: "correct horse battery staple" } },
+           headers: headers, as: :json
+      expect(response).to have_http_status(:accepted)
+      expect(emailed).to be_present
+
+      confirm(emailed)
+
+      expect(response).to have_http_status(:ok)
+      expect(realm.identities.find_by(email: "fresh@example.com")).to be_confirmed
+    end
+
     it "confirms the identity the token belongs to" do
       identity = unconfirmed_identity
 
