@@ -128,4 +128,34 @@ RSpec.describe "POST auth/sign_up" do
       expect(response).to have_http_status(:unprocessable_content)
     end
   end
+
+  # corebyscott's RegisterForm sends { account: {...}, user: { email:, ... } }.
+  # Reading only the top level refused every one of those signups as blank.
+  context "with the nested body a corebyscott application sends" do
+    let(:realm) { create(:realm, require_email_confirmation: false) }
+
+    def sign_up_nested(email: "nested@example.com")
+      post "/api/apps/#{client.client_id}/auth/sign_up",
+           params: { account: { name: "Kitchen" },
+                     user: { email: email, password: "correct horse battery staple", first_name: "Ada" } },
+           headers: { "Origin" => "https://app.example.com" },
+           as: :json
+    end
+
+    it "creates the identity and returns a token" do
+      expect { sign_up_nested }.to change(Identity, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["access_token"]).to be_present
+      expect(Identity.last).to have_attributes(email: "nested@example.com", first_name: "Ada")
+    end
+
+    it "notifies the owner of a nested taken address where confirmation is on" do
+      realm.update!(require_email_confirmation: true)
+      create(:identity, realm: realm, email: "taken@example.com", signup_client: client)
+
+      expect { sign_up_nested(email: "taken@example.com") }
+        .to have_enqueued_mail(IdentityMailer, :existing_account)
+    end
+  end
 end

@@ -22,17 +22,11 @@ module Api
     # the IP limit -- but the pair is what makes the IP figure affordable.
     rate_limit to: 30, within: 1.hour, by: -> { request.remote_ip }, only: :create,
                with: -> { rate_limited!(retry_after: 1.hour) }
-    rate_limit to: 3, within: 1.hour, by: -> { params[:email].to_s.downcase.strip }, only: :create,
+    rate_limit to: 3, within: 1.hour, by: -> { signup_params[:email].to_s.downcase.strip }, only: :create,
                with: -> { rate_limited!(retry_after: 1.hour) }
 
     def create
-      identity = realm.identities.new(
-        email: params[:email],
-        password: params[:password],
-        first_name: params[:first_name],
-        last_name: params[:last_name],
-        signup_client: Current.client
-      )
+      identity = realm.identities.new(**signup_params, signup_client: Current.client)
 
       return render_errors(identity) unless identity.save
 
@@ -57,6 +51,17 @@ module Api
 
     private
 
+    SIGNUP_FIELDS = %i[email password first_name last_name].freeze
+
+    # Accepts core's shape -- { user: { email:, password:, ... } } -- as well as
+    # a bare top-level body, the same way ProfilesController#profile_params
+    # does. Reading only the top level meant every signup from a corebyscott
+    # app arrived with a blank email and password, and was refused.
+    def signup_params
+      source = params[:user].presence || params
+      source.permit(*SIGNUP_FIELDS).to_h.symbolize_keys
+    end
+
     # An unavoidable disclosure, and worth being explicit about rather than
     # pretending otherwise.
     #
@@ -74,7 +79,7 @@ module Api
       if identity.errors.of_kind?(:email, :taken) && realm.require_email_confirmation?
         # Confirmation is on, so say nothing: the address owner gets an email
         # rather than the caller getting an answer.
-        ExistingAccountNotifier.call(realm: realm, email: params[:email], client: Current.client)
+        ExistingAccountNotifier.call(realm: realm, email: signup_params[:email], client: Current.client)
         return render json: { status: "confirmation_sent" }, status: :accepted
       end
 

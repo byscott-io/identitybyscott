@@ -59,7 +59,7 @@ RSpec.describe "architectural rules" do
 
     it "limits by address as well as by IP" do
       expect(source).to match(/rate_limit to: \d+, within: [\w.]+, by: -> \{ request\.remote_ip \}/)
-      expect(source).to match(/rate_limit to: \d+, within: [\w.]+, by: -> \{ params\[:email\]/)
+      expect(source).to match(/rate_limit to: \d+, within: [\w.]+, by: -> \{ signup_params\[:email\]/)
     end
   end
 
