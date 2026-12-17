@@ -62,6 +62,7 @@ GET  /sso/login?authorization=…               (the hosted login page)
 POST /sso/login                               (credentials; sets the cookie)
 POST /sso/login/mfa
 POST /api/apps/:client_id/auth/token          (redeems the code)
+POST /api/apps/:client_id/auth/confirm_email  (redeems an emailed confirmation token)
 GET  /.well-known/jwks.json
 GET  /.well-known/openid-configuration
 ```
@@ -112,6 +113,8 @@ this server's is per-application. That is deliberate, not a gap.
 | `app/controllers/sso/authorizations_controller.rb` | `/sso/authorize`; the validation ORDER is the security property |
 | `app/controllers/api/tokens_controller.rb` | redeems a code; consumes BEFORE verifying, deliberately |
 | `app/controllers/concerns/sso_cookie.rb` | the only cookie this server sets, and its attributes |
+| `app/controllers/api/confirmations_controller.rb` | redeems an emailed confirmation token (realm-scoped, never a login) and resends |
+| `app/services/mail_api_delivery.rb` | the ActionMailer delivery method; why not the mail service's own gem |
 | `app/controllers/concerns/issues_sessions.rb` | the one place a session is issued, and where grants are enforced |
 | `bin/check-public-safe` | refuses secrets and infrastructure detail; see the rules |
 
@@ -136,7 +139,14 @@ Read from the environment, never committed:
 | `IDENTITY_SIGNING_KEY_ID` | optional `kid`; a stable digest is derived otherwise |
 | `IDENTITY_RETIRED_PUBLIC_KEYS` | `\|`-separated PEMs, still published and accepted |
 | `IDENTITY_ISSUER` | the `iss` claim, and the base of the published URLs |
-| `MAILER_SENDER` | From address |
+| `MAILER_SENDER` | default From address, used when a client has no `mail_from` |
+| `MAIL_API_URL` | the HTTP mail API's base URL; mail is POSTed to `<url>/emails` |
+| `MAIL_API_KEY` | that API's Bearer key |
+
+Mail goes through `MailApiDelivery`, not SMTP, and is sent **as the client**:
+`clients.mail_from` (e.g. `Recipes <noreply@…>`) when set. The mail service
+signs for the From domain when it is verified on the account and otherwise
+falls back to its default domain, so an unverified address still delivers.
 
 ### Rotating the signing key
 

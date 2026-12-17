@@ -71,4 +71,21 @@ RSpec.describe IdentityMailer do
       expect(text.body.encoded).to include("tok123")
     end
   end
+
+  describe "sender" do
+    it "sends as the client's mail_from" do
+      client.update!(mail_from: "Recipes <noreply@recipes.example.com>")
+
+      mail = described_class.confirmation_instructions(identity, "tok123")
+
+      expect(mail.from).to eq([ "noreply@recipes.example.com" ])
+      expect(mail[:from].display_names).to eq([ "Recipes" ])
+    end
+
+    it "falls back to the server's own sender when the client has none" do
+      mail = described_class.confirmation_instructions(identity, "tok123")
+
+      expect(mail.from).to eq([ Devise.mailer_sender ])
+    end
+  end
 end

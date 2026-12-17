@@ -96,6 +96,8 @@ jobs:
           IDENTITY_SIGNING_KEY: ${{ secrets.IDENTITY_SIGNING_KEY }}
           IDENTITY_ISSUER: ${{ secrets.IDENTITY_ISSUER }}
           MAILER_SENDER: ${{ secrets.MAILER_SENDER }}
+          MAIL_API_URL: ${{ secrets.MAIL_API_URL }}
+          MAIL_API_KEY: ${{ secrets.MAIL_API_KEY }}
           HEALTH_CHECK_SECRET: ${{ secrets.HEALTH_CHECK_SECRET }}
           REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
@@ -107,6 +109,8 @@ jobs:
             printf 'IDENTITY_SIGNING_KEY=%s\n' "$IDENTITY_SIGNING_KEY"
             printf 'IDENTITY_ISSUER=%s\n' "$IDENTITY_ISSUER"
             printf 'MAILER_SENDER=%s\n' "$MAILER_SENDER"
+            printf 'MAIL_API_URL=%s\n' "$MAIL_API_URL"
+            printf 'MAIL_API_KEY=%s\n' "$MAIL_API_KEY"
             printf 'HEALTH_CHECK_SECRET=%s\n' "$HEALTH_CHECK_SECRET"
             printf 'DEPLOY_REGISTRY_ACCOUNT=%s\n' "$DEPLOY_REGISTRY_ACCOUNT"
           } > .kamal/secrets

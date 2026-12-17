@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_001538) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_001538) do
     t.binary "theme_logo_data"
     t.string "theme_logo_content_type"
     t.text "post_logout_redirect_uris"
+    t.string "mail_from"
     t.index ["client_id"], name: "index_clients_on_client_id", unique: true
     t.index ["realm_id", "name"], name: "index_clients_on_realm_id_and_name", unique: true
     t.index ["realm_id"], name: "index_clients_on_realm_id"
