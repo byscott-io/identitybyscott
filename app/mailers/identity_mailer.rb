@@ -31,8 +31,13 @@ class IdentityMailer < ApplicationMailer
   # Sent when someone tries to sign up with an address that already has an
   # account. The caller is told nothing; the address owner is told what
   # happened, which is the only party with a legitimate interest.
-  def existing_account(identity)
+  #
+  # Delivered from a job, where Current.client is gone, so the client the
+  # signup came through is passed in. Without it an identity with no
+  # signup_client (one migrated in rather than signed up) has no app to link to.
+  def existing_account(identity, client = nil)
     @identity = identity
+    @client = client
     @url = app_url_for(identity, :password_reset, "")
 
     mail to: identity.email, from: sender_for(identity), subject: "Someone tried to create an account with your email"
@@ -47,7 +52,7 @@ class IdentityMailer < ApplicationMailer
   }.freeze
 
   def client_for(identity)
-    Current.client || identity.signup_client
+    @client || Current.client || identity.signup_client
   end
 
   # Sent as the application the person is using, so recipes' mail comes from a

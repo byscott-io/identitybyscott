@@ -111,6 +111,22 @@ RSpec.describe "POST auth/sign_up" do
       expect { sign_up(email: "taken@example.com") }
         .to have_enqueued_mail(IdentityMailer, :existing_account)
     end
+
+    # The mail is sent from a job, where Current.client is gone. An identity
+    # migrated in has no signup_client either, so the client has to travel with
+    # the job or delivery raises "No client to build a password_reset URL from".
+    it "delivers the owner's notice for an identity with no signup client" do
+      create(:identity, realm: realm, email: "migrated@example.com", signup_client: nil, confirmed_at: Time.current)
+      clear_enqueued_jobs
+
+      sign_up(email: "migrated@example.com")
+      Current.reset # a production job starts with no Current; tests carry it over
+      perform_enqueued_jobs
+
+      mail = ActionMailer::Base.deliveries.last
+      expect(mail&.to).to eq([ "migrated@example.com" ])
+      expect(mail.text_part.body.to_s).to include("#{client.app_base_url.to_s.chomp('/')}/reset-password")
+    end
   end
 
   context "validation" do

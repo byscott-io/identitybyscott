@@ -12,6 +12,6 @@ class ExistingAccountNotifier
     return if identity.nil?
 
     Current.client = client
-    IdentityMailer.existing_account(identity).deliver_later
+    IdentityMailer.existing_account(identity, client).deliver_later
   end
 end
