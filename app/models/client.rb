@@ -44,6 +44,8 @@ class Client < ApplicationRecord
   ].freeze
 
   validates :name, presence: true, uniqueness: { scope: :realm_id }
+  validate :mail_from_is_one_address
+
   validates :client_id,
             presence: true,
             uniqueness: true,
@@ -137,5 +139,19 @@ class Client < ApplicationRecord
 
   def split_list(value)
     value.to_s.split(/[\s,]+/).compact_blank
+  end
+
+  # One mailbox, optionally with a display name: "Recipes <noreply@x.test>".
+  # A list, or something Mail cannot parse, would put an unexpected sender on
+  # every message this server sends for the client.
+  def mail_from_is_one_address
+    return if mail_from.blank?
+
+    addresses = Mail::AddressList.new(mail_from).addresses
+    return if addresses.one? && addresses.first.address.to_s.match?(/\A[^@\s]+@[^@\s]+\.[^@\s]+\z/)
+
+    errors.add(:mail_from, "must be a single email address")
+  rescue Mail::Field::ParseError
+    errors.add(:mail_from, "must be a single email address")
   end
 end

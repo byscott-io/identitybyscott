@@ -56,6 +56,8 @@ Rails.application.routes.draw do
 
     post "auth/sign_in", to: "sessions#create"
     post "auth/sign_up", to: "registrations#create"
+    post "auth/confirm_email", to: "confirmations#create"
+    post "auth/resend_confirmation", to: "confirmations#resend"
     post "auth/verify_mfa", to: "mfa#verify"
     post "auth/forgot_password", to: "passwords#create"
     post "auth/reset_password", to: "passwords#update"
