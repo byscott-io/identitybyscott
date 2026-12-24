@@ -60,7 +60,7 @@ POST /api/apps/:client_id/auth/sign_in
 GET  /sso/authorize?client_id=…&redirect_uri=…&state=…&code_challenge=…
 GET  /sso/login?authorization=…               (the hosted login page)
 GET  /sso/password/forgot?client_id=…         (hosted forgot password, linked from it)
-GET  /sso/password/reset?client_id=…&token=…  (hosted reset, the emailed link)
+GET  /sso/password/reset/:token?client_id=…  (hosted reset, the emailed link)
 POST /sso/login                               (credentials; sets the cookie)
 POST /sso/login/mfa
 POST /api/apps/:client_id/auth/token          (redeems the code)

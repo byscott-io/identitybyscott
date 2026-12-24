@@ -60,7 +60,7 @@ module Sso
     end
 
     def edit
-      @token = request.query_parameters["token"].to_s
+      @token = (request.path_parameters[:token] || request.query_parameters["token"]).to_s
       return render_bad_link if @token.blank?
 
       render :edit

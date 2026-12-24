@@ -22,7 +22,7 @@ RSpec.describe IdentityMailer do
     it "points a reset at this server's hosted page, naming the app" do
       mail = described_class.reset_password_instructions(identity, "tok123")
 
-      expect(mail.body.encoded).to include("https://identity.test/sso/password/reset?client_id=#{client.client_id}&amp;token=tok123")
+      expect(mail.body.encoded).to include("https://identity.test/sso/password/reset/tok123?client_id=#{client.client_id}\"")
     end
 
     it "names the client passed with the mail in preference to the signup one" do
@@ -30,7 +30,7 @@ RSpec.describe IdentityMailer do
 
       mail = described_class.reset_password_instructions(identity, "tok123", client: other)
 
-      expect(mail.text_part.body.to_s).to include("client_id=#{other.client_id}&token=tok123")
+      expect(mail.text_part.body.to_s).to include("/reset/tok123?client_id=#{other.client_id}")
     end
 
     it "still sends a working reset link with no client at all" do
@@ -38,7 +38,7 @@ RSpec.describe IdentityMailer do
 
       mail = described_class.reset_password_instructions(identity, "tok123")
 
-      expect(mail.text_part.body.to_s).to include("https://identity.test/sso/password/reset?token=tok123")
+      expect(mail.text_part.body.to_s).to include("https://identity.test/sso/password/reset/tok123")
     end
 
     it "points a confirmation at the app" do

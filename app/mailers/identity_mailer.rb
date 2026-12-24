@@ -18,7 +18,7 @@ class IdentityMailer < ApplicationMailer
   def reset_password_instructions(identity, token, opts = {})
     @identity = identity
     @client = opts[:client]
-    @url = hosted_url(:sso_password_reset_path, identity, token: token)
+    @url = hosted_url(:sso_password_reset_link_path, identity, token: token)
 
     mail to: identity.email, from: sender_for(identity), subject: "Reset your password"
   end

@@ -75,7 +75,7 @@ RSpec.describe "the hosted password pages" do
       mail = ActionMailer::Base.deliveries.last
       expect(mail&.to).to eq([ "ada@example.com" ])
       expect(mail.text_part.body.to_s)
-        .to include("https://identity.test/sso/password/reset?client_id=#{client.client_id}&token=")
+        .to match(%r{https://identity\.test/sso/password/reset/[^/?]+\?client_id=#{client.client_id}\s})
     end
 
     it "answers the same for an unknown address and one in another realm" do
@@ -122,6 +122,16 @@ RSpec.describe "the hosted password pages" do
       expect(identity.reload.valid_password?("a brand new passphrase")).to be(true)
       expect(response.body).to include("https://app.example.com")
       expect(response.cookies.keys.grep(/sso/i)).to be_empty
+    end
+
+    it "opens from the emailed link, token in the path, and still from the older query link" do
+      [ "/sso/password/reset/#{raw}?client_id=#{client.client_id}",
+        "/sso/password/reset?client_id=#{client.client_id}&token=#{raw}" ].each do |link|
+        get link
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(%(name="token" value="#{raw}"))
+      end
     end
 
     it "clears a lock" do

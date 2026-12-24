@@ -172,7 +172,7 @@ RSpec.describe "MFA verification and password recovery" do
 
       mail = ActionMailer::Base.deliveries.last
       expect(mail&.to).to eq([ "ada@example.com" ])
-      expect(mail.text_part.body.to_s).to include("/sso/password/reset?client_id=#{client.client_id}&token=")
+      expect(mail.text_part.body.to_s).to match(%r{/sso/password/reset/[^/?]+\?client_id=#{client.client_id}\s})
     end
 
     it "sends nothing for an address in another realm" do

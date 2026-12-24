@@ -42,6 +42,10 @@ Rails.application.routes.draw do
     get "password/forgot", to: "passwords#new", as: :sso_password_forgot
     post "password/forgot", to: "passwords#create"
     get "password/reset", to: "passwords#edit", as: :sso_password_reset
+    # The emailed link carries the token in the path, so its only query
+    # parameter is client_id: no ampersand for a click-tracking redirect to
+    # mangle. The query form above stays for links already sent.
+    get "password/reset/:token", to: "passwords#edit", as: :sso_password_reset_link, constraints: { token: %r{[^/]+} }
     post "password/reset", to: "passwords#update"
 
     # The logo, from bytes held here, so img-src 'self' holds on a page that
