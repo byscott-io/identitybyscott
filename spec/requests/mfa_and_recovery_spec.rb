@@ -158,6 +158,24 @@ RSpec.describe "MFA verification and password recovery" do
       expect(identity.reload.reset_password_token).to be_present
     end
 
+    # The mail goes out from a job, where the request's client is gone. An
+    # identity migrated in has no signup client to fall back on, so the job
+    # must be handed the client the request came through, or it cannot build
+    # the link and the mail is never sent.
+    it "delivers the reset link through the requesting app, from the job" do
+      identity.update!(signup_client: nil)
+      client.update!(app_base_url: "https://app.example.com")
+
+      forgot("ada@example.com")
+      # A job runs in another process, with none of the request's state.
+      Current.reset
+      perform_enqueued_jobs
+
+      mail = ActionMailer::Base.deliveries.last
+      expect(mail&.to).to eq([ "ada@example.com" ])
+      expect(mail.body.encoded).to include("https://app.example.com/reset-password?token=")
+    end
+
     it "sends nothing for an address in another realm" do
       stranger = create(:identity, realm: create(:realm), email: "elsewhere@example.com")
 

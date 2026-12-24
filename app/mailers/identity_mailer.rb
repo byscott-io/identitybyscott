@@ -7,22 +7,25 @@
 # links would point HERE, which is a dead end -- identity has no forms, so every
 # link has to land the person back in the app they started from.
 class IdentityMailer < ApplicationMailer
-  def confirmation_instructions(identity, token, _opts = {})
+  def confirmation_instructions(identity, token, opts = {})
     @identity = identity
+    @client = opts[:client]
     @url = app_url_for(identity, :confirmation, token)
 
     mail to: identity.email, from: sender_for(identity), subject: "Confirm your email address"
   end
 
-  def reset_password_instructions(identity, token, _opts = {})
+  def reset_password_instructions(identity, token, opts = {})
     @identity = identity
+    @client = opts[:client]
     @url = app_url_for(identity, :password_reset, token)
 
     mail to: identity.email, from: sender_for(identity), subject: "Reset your password"
   end
 
-  def unlock_instructions(identity, token, _opts = {})
+  def unlock_instructions(identity, token, opts = {})
     @identity = identity
+    @client = opts[:client]
     @url = app_url_for(identity, :unlock, token)
 
     mail to: identity.email, from: sender_for(identity), subject: "Unlock your account"

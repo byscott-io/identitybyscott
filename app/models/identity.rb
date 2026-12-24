@@ -96,8 +96,14 @@ class Identity < ApplicationRecord
   # routes, and this app has none -- and it should not: its links would point at
   # this server, which has no forms. Each link has to land the person back in
   # the app they started from, which only IdentityMailer knows how to build.
+  # Mail goes out from a job, where Current.client is gone, so the client the
+  # request came through travels with it. Without it an identity with no
+  # signup_client (one migrated in rather than signed up) has no app to link
+  # to, and the mail fails in the job instead of being sent.
   def send_devise_notification(notification, *args)
-    IdentityMailer.public_send(notification, self, *args).deliver_later
+    opts = args.extract_options!
+    opts = opts.merge(client: Current.client) if Current.client && !opts.key?(:client)
+    IdentityMailer.public_send(notification, self, *args, opts).deliver_later
   end
 
   # --- MFA (TOTP) -------------------------------------------------------------
