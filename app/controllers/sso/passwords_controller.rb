@@ -60,14 +60,14 @@ module Sso
     end
 
     def edit
-      @token = params[:token].to_s
+      @token = request.query_parameters["token"].to_s
       return render_bad_link if @token.blank?
 
       render :edit
     end
 
     def update
-      @token = params[:token].to_s
+      @token = request.request_parameters["token"].to_s
       return render_bad_link if @token.blank?
 
       if params[:password].to_s != params[:password_confirmation].to_s

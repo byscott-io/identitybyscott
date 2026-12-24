@@ -19,7 +19,7 @@
     <title><%= [ @theme && @theme[:display_name], content_for(:title).presence || "Sign in" ].compact.join(" · ") %></title>
 
     <style nonce="<%= style_nonce %>">
-      <%= raw ThemeCss.new(@theme || Theme::DEFAULTS).to_s %>
+      <%= ThemeCss.new(@theme || Theme::DEFAULTS).to_s %>
 
       *, *::before, *::after { box-sizing: border-box; }
 
