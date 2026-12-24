@@ -1,0 +1,25 @@
+<% content_for :title, "Set a new password" %>
+<% content_for :issuer_label, "Resetting your password at" %>
+<%= render "sso/logins/brand" if @client %>
+
+<h2>Set a new password</h2>
+
+<% if @error == :mismatch %>
+  <p class="error">The two passwords do not match.</p>
+<% elsif @error == :invalid_password %>
+  <p class="error"><%= Array(@messages).join(" ").presence || "That password cannot be used." %></p>
+<% end %>
+
+<form method="post" action="<%= sso_password_reset_path(client_query) %>">
+  <%# Bound to this browser by a cookie. See DoubleSubmitCsrf. %>
+  <input type="hidden" name="authenticity_token" value="<%= login_csrf_token %>">
+  <input type="hidden" name="token" value="<%= @token %>">
+
+  <label for="password">New password</label>
+  <input type="password" id="password" name="password" autocomplete="new-password" required autofocus>
+
+  <label for="password_confirmation">Confirm new password</label>
+  <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
+
+  <button type="submit">Set password</button>
+</form>

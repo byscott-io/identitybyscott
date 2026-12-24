@@ -16,7 +16,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title><%= [ @theme && @theme[:display_name], "Sign in" ].compact.join(" · ") %></title>
+    <title><%= [ @theme && @theme[:display_name], content_for(:title).presence || "Sign in" ].compact.join(" · ") %></title>
 
     <style nonce="<%= style_nonce %>">
       <%= raw ThemeCss.new(@theme || Theme::DEFAULTS).to_s %>
@@ -91,6 +91,32 @@
 
       .hint { margin: 1rem 0 0; font-size: 0.8125rem; opacity: 0.7; }
 
+      .notice {
+        margin: 0 0 1rem;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--identity-radius);
+        background: rgba(21, 128, 61, 0.08);
+        color: #166534;
+        font-size: 0.875rem;
+      }
+
+      h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 0.75rem; }
+      .hint-top { margin: 0 0 1rem; font-size: 0.875rem; opacity: 0.8; }
+
+      .links { margin: 1rem 0 0; text-align: center; font-size: 0.875rem; }
+      .links a { color: var(--identity-primary); }
+
+      a.button {
+        display: block;
+        text-align: center;
+        text-decoration: none;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--identity-radius);
+        background: var(--identity-primary);
+        color: #ffffff;
+        font-weight: 600;
+      }
+
       .issuer {
         margin: 1.25rem 0 0;
         text-align: center;
@@ -109,7 +135,7 @@
         address bar is the real assurance -- this is a reminder that it is worth
         looking at, and the reason an embedded form could never be trusted.
       %>
-      <p class="issuer">Signing in at <%= request.host %></p>
+      <p class="issuer"><%= content_for(:issuer_label).presence || "Signing in at" %> <%= request.host %></p>
     </main>
   </body>
 </html>

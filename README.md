@@ -11,8 +11,10 @@ be imported or deployed by anyone else.
 - **Realms.** A realm is a suite of applications that share identities. Realms
   are fully isolated: the same email address is a *different* identity in each,
   with its own password and its own MFA.
-- **API only.** There are no forms here. Each application builds its own sign-in,
-  sign-up and password-reset forms and posts them to this server over HTTPS, so
+- **An API, plus a few hosted pages.** The sign-in page and the forgot and
+  reset password pages are served here, with no JavaScript, so a password is
+  only ever typed on this server's own origin. Sign-up and the rest are API
+  calls: each application builds those forms and posts them over HTTPS, so
   an application keeps the look it already has.
 - **The realm is never claimed.** It is resolved from the `client_id` a request
   presents, against a registration held here. An application cannot name a realm.

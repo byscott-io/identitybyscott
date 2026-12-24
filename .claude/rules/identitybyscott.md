@@ -35,7 +35,7 @@ session, so reaching for `protect_from_forgery` would put an ambient credential
 on every path here — which is what the uniform-failure and no-CSRF reasoning
 elsewhere rests on. `DoubleSubmitCsrf` does the job with one cookie instead.
 
-### HTML exists, for the login page and nothing else
+### HTML exists, for the login and password pages and nothing else
 
 This was forbidden outright while apps owned their forms. It changed because
 that design leaves the password field in an **application's** origin, and then
@@ -169,10 +169,16 @@ rather than an error. The application resolves that itself after mapping `sub`.
 Claim names are the integration contract with the client library and must not be
 renamed casually: `email`, `given_name`, `family_name`, `nickname`, `zoneinfo`.
 
-## Every emailed link targets the APPLICATION, never this server
+## Emailed links: password pages here, everything else in the APPLICATION
 
-There are no forms here, so a link pointing at this server is a dead end. URLs
-are built from the client's `app_base_url` and optional `url_templates`,
+Password mail (the reset link, and the existing-account notice) links to this
+server's own hosted password pages, because the reset form takes a new
+password. The client only themes the page and offers the way back, so the link
+works even with no client. Every page shares `HostedPage`, so a new one cannot
+ship a weaker policy; an architecture spec checks that.
+
+Confirmation and unlock links target the application, which owns those forms.
+Those URLs are built from the client's `app_base_url` and optional `url_templates`,
 preferring the current request's client and falling back to the identity's
 `signup_client` for a reset raised outside a request. `IdentityMailer` raises
 rather than sending a link it cannot build.

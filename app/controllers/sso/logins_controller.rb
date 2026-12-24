@@ -34,20 +34,10 @@ module Sso
   #   POST /sso/login/mfa  -> the second factor, carrying the same pending
   #                           authorization forward
   class LoginsController < ActionController::Base
-    include DoubleSubmitCsrf
+    # Security headers, CSRF, the layout and the stale-form and throttled pages,
+    # shared with the password pages so neither can drift weaker.
+    include HostedPage
     include SsoCookie
-
-    layout "sso"
-
-    # Rails' forgery protection is ON. DoubleSubmitCsrf keeps it on and replaces
-    # only the session-dependent half -- see verified_request? there -- so every
-    # action here is covered by Rails' own before_action rather than by each one
-    # remembering to check.
-    #
-    # A refused token raises InvalidAuthenticityToken, handled below.
-    rescue_from ActionController::InvalidAuthenticityToken, with: :render_stale_form
-
-    before_action :apply_security_headers
 
     # The single door into a whole realm, so keyed on both the address and the
     # IP -- either alone is trivially sidestepped by rotating the other. Matches
@@ -202,51 +192,11 @@ module Sso
       render :expired, status: :unprocessable_content
     end
 
-    # A form this browser was not given -- a cross-site submission, or a tab left
-    # open long enough for the cookie to go. Said the same way either way, and
-    # without naming CSRF to whoever sent it.
-    def render_stale_form
-      @theme = Theme::DEFAULTS
-      render :stale, status: :unprocessable_content
-    end
-
-    def too_many_requests
-      @theme = Theme::DEFAULTS
-      render :throttled, status: :too_many_requests
-    end
-
     def accept_code?(identity, code)
       return false if code.blank?
       return true if identity.verify_totp(code)
 
       identity.consume_backup_code!(code)
-    end
-
-    # Every one of these matters on a page that takes a password.
-    def apply_security_headers
-      response.set_header("Content-Security-Policy", content_security_policy)
-      response.set_header("X-Content-Type-Options", "nosniff")
-      # So the URL -- which carries state and the PKCE challenge -- is not
-      # handed to the application in a Referer.
-      response.set_header("Referrer-Policy", "no-referrer")
-      response.set_header("Cache-Control", "no-store")
-    end
-
-    def content_security_policy
-      [
-        # Nothing loads by default, and script loads at all.
-        "default-src 'none'",
-        "script-src 'none'",
-        # The one inline <style> block, by nonce rather than 'unsafe-inline', so
-        # a hypothetical injection could not add a second one.
-        "style-src 'nonce-#{style_nonce}'",
-        # data: for an inline logo; 'self' for one served from here.
-        "img-src 'self' data:",
-        form_action,
-        # Never embedded -- an embedded login page cannot show whose it is.
-        "frame-ancestors 'none'",
-        "base-uri 'none'"
-      ].join("; ")
     end
 
     # 'self' for the POST, PLUS the origins of this client's registered redirect
@@ -268,7 +218,7 @@ module Sso
     # an authorization code may be delivered, so allowing a redirect there adds
     # no reach.
     def form_action
-      ([ "form-action 'self'" ] + redirect_origins).join(" ")
+      ([ super ] + redirect_origins).join(" ")
     end
 
     def redirect_origins
@@ -299,10 +249,5 @@ module Sso
         nil
       end
     end
-
-    def style_nonce
-      @style_nonce ||= SecureRandom.base64(16)
-    end
-    helper_method :style_nonce
   end
 end

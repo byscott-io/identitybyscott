@@ -225,12 +225,28 @@ RSpec.describe "architectural rules" do
       expect(offenders).to be_empty, "the login page ships script-src 'none': #{offenders}"
     end
 
-    it "declares script-src 'none' on the login page" do
-      source = self.class.code_without_comments("app/controllers/sso/logins_controller.rb")
+    it "declares script-src 'none' for the hosted pages" do
+      source = self.class.code_without_comments("app/controllers/concerns/hosted_page.rb")
 
       expect(source).to include("script-src 'none'")
       expect(source).to include("frame-ancestors 'none'")
       expect(source).to include("form-action 'self'")
+    end
+
+    # Every controller that renders a page takes that policy from the one
+    # place, so a page added later cannot ship a weaker one.
+    it "puts every page-rendering controller under that policy" do
+      page_controllers = [ Sso::LoginsController, Sso::PasswordsController ]
+
+      expect(page_controllers).to all(include(HostedPage))
+      expect(Dir["app/views/sso/*"].map { |dir| File.basename(dir) }).to contain_exactly("logins", "passwords")
+    end
+
+    # Its own URL rule: client_id comes from the query string, named.
+    it "reads client_id from the query string on the password pages" do
+      source = self.class.code_without_comments("app/controllers/sso/passwords_controller.rb")
+
+      expect(source).to include('request.query_parameters["client_id"]')
     end
 
     # Rails' CSRF keys its token to a session, so using it would mean adding a
