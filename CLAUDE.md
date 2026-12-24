@@ -59,6 +59,8 @@ is the confusion that class already warns about.
 POST /api/apps/:client_id/auth/sign_in
 GET  /sso/authorize?client_id=…&redirect_uri=…&state=…&code_challenge=…
 GET  /sso/login?authorization=…               (the hosted login page)
+GET  /sso/password/forgot?client_id=…         (hosted forgot password, linked from it)
+GET  /sso/password/reset?client_id=…&token=…  (hosted reset, the emailed link)
 POST /sso/login                               (credentials; sets the cookie)
 POST /sso/login/mfa
 POST /api/apps/:client_id/auth/token          (redeems the code)
@@ -73,7 +75,8 @@ instead — no preflight reaches a top-level navigation, and discovery publishes
 one `authorization_endpoint` — but still from a named source, never `params`.
 
 `/sso/authorize` answers from an existing realm session, or sends the browser to
-the **hosted login page** — the only HTML here outside mailers. `prompt=none` is
+the **hosted login page** — with the password pages, the only HTML here
+outside mailers. `prompt=none` is
 the exception and still answers `login_required`, so an application can ask "is
 there a session?" without a form appearing.
 
@@ -107,6 +110,8 @@ this server's is per-application. That is deliberate, not a gap.
 | `app/models/sso_session.rb` | the realm-wide browser session behind single sign-on |
 | `app/models/authorization_code.rb` | the redirect-borne code, and the rules for consuming it |
 | `app/controllers/sso/logins_controller.rb` | the hosted login page, and why HTML is safe here |
+| `app/controllers/sso/passwords_controller.rb` | the hosted forgot and reset password pages |
+| `app/controllers/concerns/hosted_page.rb` | the CSP, headers and CSRF every hosted page shares |
 | `app/controllers/concerns/double_submit_csrf.rb` | CSRF without a session, and why not Rails' own |
 | `app/services/credential_check.rb` | the ORDERED sequence both the API and the page use |
 | `app/models/theme.rb`, `app/services/theme_css.rb` | appearance tokens: validated in, re-checked out |
@@ -162,7 +167,7 @@ No Rails session, no flash, and no JavaScript anywhere. No OAuth provider for
 other people's APIs — each application keeps its own. No knowledge of
 containers, memberships or roles.
 
-HTML exists for the hosted login page only, under `app/views/sso`. Two cookies
+HTML exists for the hosted login and password pages only, under `app/views/sso`. Two cookies
 exist — the realm session and the login form's CSRF token — each written in
 exactly one place and path-scoped to `/sso` so neither reaches the API. See the
 "API only, plus the hosted login page" rule.

@@ -2,54 +2,64 @@
 
 require "rails_helper"
 
-# Every link this server sends has to land the person back in the APP they
-# started from. A link pointing here would be a dead end: this is an API-only
-# server with no forms of its own.
+# Confirmation and unlock links land the person back in the APP they started
+# from. Password links go to this server's own hosted pages, because the reset
+# form takes a new password and belongs where the sign-in page is.
 RSpec.describe IdentityMailer do
   let(:client) { create(:client, app_base_url: "https://app.example.com/") }
   let(:identity) { create(:identity, realm: client.realm, signup_client: client) }
 
+  around do |example|
+    ENV["IDENTITY_ISSUER"] = "https://identity.test"
+    example.run
+  ensure
+    ENV.delete("IDENTITY_ISSUER")
+  end
+
   after { Current.reset }
 
   describe "link targets" do
-    it "points a reset at the app, not at this server" do
+    it "points a reset at this server's hosted page, naming the app" do
       mail = described_class.reset_password_instructions(identity, "tok123")
 
-      expect(mail.body.encoded).to include("https://app.example.com/reset-password?token=tok123")
+      expect(mail.body.encoded).to include("https://identity.test/sso/password/reset?client_id=#{client.client_id}&amp;token=tok123")
     end
 
-    it "uses the CURRENT request's client in preference to the signup one" do
+    it "names the client passed with the mail in preference to the signup one" do
       other = create(:client, realm: client.realm, app_base_url: "https://other.example.com")
-      Current.client = other
 
-      mail = described_class.reset_password_instructions(identity, "tok123")
+      mail = described_class.reset_password_instructions(identity, "tok123", client: other)
 
-      expect(mail.body.encoded).to include("https://other.example.com/reset-password?token=tok123")
+      expect(mail.text_part.body.to_s).to include("client_id=#{other.client_id}&token=tok123")
     end
 
-    it "falls back to the signup client outside a request" do
-      # A reset raised from a console or a job has no Current.client, and must
-      # still produce a usable link.
-      Current.client = nil
+    it "still sends a working reset link with no client at all" do
+      identity.update!(signup_client: nil)
 
       mail = described_class.reset_password_instructions(identity, "tok123")
 
-      expect(mail.body.encoded).to include("https://app.example.com")
+      expect(mail.text_part.body.to_s).to include("https://identity.test/sso/password/reset?token=tok123")
+    end
+
+    it "points a confirmation at the app" do
+      mail = described_class.confirmation_instructions(identity, "tok123")
+
+      expect(mail.body.encoded).to include("https://app.example.com/confirm-email?token=tok123")
     end
 
     it "honours a per-app path override" do
-      client.update!(url_templates: { "password_reset" => "/account/new-password/{token}" })
+      client.update!(url_templates: { "confirmation" => "/account/confirm/{token}" })
 
-      mail = described_class.reset_password_instructions(identity, "tok123")
+      mail = described_class.confirmation_instructions(identity, "tok123")
 
-      expect(mail.body.encoded).to include("https://app.example.com/account/new-password/tok123")
+      expect(mail.body.encoded).to include("https://app.example.com/account/confirm/tok123")
     end
 
-    it "refuses to send a link it cannot build" do
+    it "refuses to send an app link it cannot build" do
       client.update_columns(app_base_url: nil)
       Current.client = nil
 
-      expect { described_class.reset_password_instructions(identity, "tok").body }
+      expect { described_class.confirmation_instructions(identity, "tok").body }
         .to raise_error(ArgumentError, /app_base_url/)
     end
   end

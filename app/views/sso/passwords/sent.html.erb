@@ -1,0 +1,14 @@
+<% content_for :title, "Check your email" %>
+<% content_for :issuer_label, "Resetting your password at" %>
+<%= render "sso/logins/brand" %>
+
+<%#
+  The same words whether or not the address exists here: anything else would
+  answer which realm an address belongs to.
+%>
+<p class="notice">If an account exists for that address, a link to reset your password is on its way. It expires in a few hours.</p>
+<p class="hint">Nothing arrived? Check your spam folder, or try again in a few minutes.</p>
+
+<% if @client&.app_base_url.present? %>
+  <p class="links"><a href="<%= @client.app_base_url %>">Back to sign in</a></p>
+<% end %>

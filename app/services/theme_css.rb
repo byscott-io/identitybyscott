@@ -29,6 +29,10 @@ class ThemeCss
 
   # Only custom properties, so nothing here can introduce a selector, a rule or
   # an at-rule. The stylesheet that USES them is this server's own and fixed.
+  #
+  # Output through ERB's normal escaping, with no raw or html_safe: every value
+  # is a checked colour or length, which contains nothing escaping changes, so
+  # escaping costs nothing and stays as a second guard.
   def to_s
     <<~CSS.strip
       :root {

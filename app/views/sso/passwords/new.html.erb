@@ -1,0 +1,20 @@
+<% content_for :title, "Reset password" %>
+<% content_for :issuer_label, "Resetting your password at" %>
+<%= render "sso/logins/brand" %>
+
+<h2>Reset your password</h2>
+<p class="hint-top">Enter your email address and we will send you a link to set a new password.</p>
+
+<form method="post" action="<%= sso_password_forgot_path(client_query) %>">
+  <%# Bound to this browser by a cookie. See DoubleSubmitCsrf. %>
+  <input type="hidden" name="authenticity_token" value="<%= login_csrf_token %>">
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+
+  <button type="submit">Send reset link</button>
+</form>
+
+<% if @client&.app_base_url.present? %>
+  <p class="links"><a href="<%= @client.app_base_url %>">Back to sign in</a></p>
+<% end %>

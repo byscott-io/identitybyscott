@@ -18,7 +18,7 @@ class IdentityMailer < ApplicationMailer
   def reset_password_instructions(identity, token, opts = {})
     @identity = identity
     @client = opts[:client]
-    @url = app_url_for(identity, :password_reset, token)
+    @url = hosted_url(:sso_password_reset_path, identity, token: token)
 
     mail to: identity.email, from: sender_for(identity), subject: "Reset your password"
   end
@@ -41,7 +41,7 @@ class IdentityMailer < ApplicationMailer
   def existing_account(identity, client = nil)
     @identity = identity
     @client = client
-    @url = app_url_for(identity, :password_reset, "")
+    @url = hosted_url(:sso_password_forgot_path, identity)
 
     mail to: identity.email, from: sender_for(identity), subject: "Someone tried to create an account with your email"
   end
@@ -50,7 +50,6 @@ class IdentityMailer < ApplicationMailer
 
   CONVENTIONAL_PATHS = {
     confirmation: "/confirm-email?token={token}",
-    password_reset: "/reset-password?token={token}",
     unlock: "/unlock?token={token}"
   }.freeze
 
@@ -65,6 +64,27 @@ class IdentityMailer < ApplicationMailer
   # server's own sender.
   def sender_for(identity)
     client_for(identity)&.mail_from.presence || Devise.mailer_sender
+  end
+
+  # Password mail links to this server's own hosted pages, not the
+  # application's: the reset form takes a new password, so it lives where the
+  # sign-in page does. The client only themes the page and offers the way back,
+  # so a reset raised with no client at all still gets a working link.
+  def hosted_url(route, identity, **query)
+    client = client_for(identity)
+    query = { client_id: client.client_id }.merge(query) if client
+    "#{issuer_base_url}#{Rails.application.routes.url_helpers.public_send(route, query)}"
+  end
+
+  # This server's public address, which is the token issuer. Production must
+  # say so; elsewhere the mailer host stands in.
+  def issuer_base_url
+    base = ENV.fetch("IDENTITY_ISSUER") do
+      raise ArgumentError, "IDENTITY_ISSUER is not set" if Rails.env.production?
+
+      "https://#{Rails.configuration.action_mailer.default_url_options[:host]}"
+    end
+    base.chomp("/")
   end
 
   # The current request's client, falling back to the one this identity signed

@@ -37,6 +37,13 @@ Rails.application.routes.draw do
     post "login", to: "logins#create", as: :sso_login
     post "login/mfa", to: "logins#mfa", as: :sso_login_mfa
 
+    # Forgot and reset password, hosted here for the same reason as the login
+    # page: the reset form takes a new password. See Sso::PasswordsController.
+    get "password/forgot", to: "passwords#new", as: :sso_password_forgot
+    post "password/forgot", to: "passwords#create"
+    get "password/reset", to: "passwords#edit", as: :sso_password_reset
+    post "password/reset", to: "passwords#update"
+
     # The logo, from bytes held here, so img-src 'self' holds on a page that
     # takes a password.
     get "logo", to: "theme_logos#show", as: :sso_theme_logo
