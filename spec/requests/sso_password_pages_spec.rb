@@ -62,6 +62,8 @@ RSpec.describe "the hosted password pages" do
       expect(csp).to include("script-src 'none'", "frame-ancestors 'none'", "form-action 'self'")
       expect(response.headers["Cache-Control"]).to include("no-store")
       expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+      # The theme's custom properties come through ERB escaping unchanged.
+      expect(response.body).to include("--identity-primary: #1f2937;", "--identity-radius: 8px;")
     end
 
     it "emails a link to this server's reset page, from the job" do

@@ -30,15 +30,10 @@ class ThemeCss
   # Only custom properties, so nothing here can introduce a selector, a rule or
   # an at-rule. The stylesheet that USES them is this server's own and fixed.
   #
-  # Marked safe HERE, after every value has been re-checked, so the layout
-  # needs no raw and the one place that vouches for the output is this one.
+  # Output through ERB's normal escaping, with no raw or html_safe: every value
+  # is a checked colour or length, which contains nothing escaping changes, so
+  # escaping costs nothing and stays as a second guard.
   def to_s
-    css.html_safe
-  end
-
-  private
-
-  def css
     <<~CSS.strip
       :root {
         --identity-primary: #{color(:primary_color)};
@@ -49,6 +44,8 @@ class ThemeCss
       }
     CSS
   end
+
+  private
 
   def color(key)
     value = @tokens[key].to_s
