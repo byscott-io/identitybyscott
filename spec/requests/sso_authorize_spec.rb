@@ -386,6 +386,23 @@ RSpec.describe "GET /sso/authorize" do
         )
       }.not_to change(AuthorizationCode, :count)
     end
+
+    # An application anyone may sign up for grants itself to someone the realm
+    # session already proves, as a password sign-in there would.
+    context "when the application is open to self-signup" do
+      before { ungranted_client.update!(self_signup: true) }
+
+      it "grants it and answers with a code" do
+        sign_in_browser
+
+        get "/sso/authorize", params: params(
+          client_id: ungranted_client.client_id, redirect_uri: "https://other.example.com/cb"
+        )
+
+        expect(query).to have_key("code")
+        expect(Grant.permits?(identity: identity, client: ungranted_client)).to be(true)
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------

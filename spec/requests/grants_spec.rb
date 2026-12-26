@@ -99,6 +99,75 @@ RSpec.describe "grants" do
     end
   end
 
+  # An application anyone may sign up for. Someone already in the realm cannot
+  # sign up there (the address is taken), so signing in is how they start it.
+  describe "an application open to self-signup" do
+    before { other_client.update!(self_signup: true) }
+
+    it "grants it to an identity from the realm that proves its password" do
+      body = sign_in(other_client)
+
+      expect(response).to have_http_status(:ok)
+      expect(body["access_token"]).to be_present
+      expect(Grant.permits?(identity: identity, client: other_client)).to be(true)
+    end
+
+    it "grants nothing for a wrong password" do
+      expect { sign_in(other_client, pass: "wrong") }.not_to change(Grant, :count)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "grants nothing before the address is confirmed" do
+      identity.update!(confirmed_at: nil)
+      realm.update!(require_email_confirmation: true)
+
+      expect { sign_in(other_client) }.not_to change(Grant, :count)
+    end
+
+    # Realms stay sealed: the same address in another realm is another person,
+    # and this realm's open application knows nothing of them.
+    it "grants nothing to the same address from another realm" do
+      elsewhere = create(:realm, require_email_confirmation: false)
+      outsider_client = create(:client, realm: elsewhere, allowed_origins: "https://far.example.com")
+      create(:identity, realm: elsewhere, signup_client: outsider_client, email: "eve@example.com",
+                        password: password, confirmed_at: Time.current)
+
+      expect { sign_in(other_client, email: "eve@example.com") }.not_to change(Grant, :count)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    # A continuation never creates a grant, so revoking still ends a session.
+    it "does not re-grant on refresh after a revocation" do
+      refresh_token = sign_in(other_client)["refresh_token"]
+      identity.grants.where(granted_client_id: other_client.id).destroy_all
+
+      post "/api/apps/#{other_client.client_id}/auth/refresh",
+           params: { refresh_token: refresh_token }, headers: origin(other_client)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(Grant.permits?(identity: identity, client: other_client)).to be(false)
+    end
+
+    it "leaves an invite-only application refusing" do
+      other_client.update!(self_signup: false)
+
+      sign_in(other_client)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
+  describe "signing up with an address already in the realm" do
+    it "says to sign in instead" do
+      post "/api/apps/#{other_client.client_id}/auth/sign_up",
+           params: { email: "ada@example.com", password: password }, headers: origin(other_client)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["sign_in_instead"]).to be(true)
+      expect(response.parsed_body.dig("errors", "email").first).to match(/sign in/i)
+    end
+  end
+
   describe "revoking a grant" do
     # The point of checking on refresh as well as sign-in. Without it a live
     # session keeps minting access tokens for up to the refresh token's 30 days,

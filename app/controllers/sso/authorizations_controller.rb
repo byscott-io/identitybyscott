@@ -133,7 +133,9 @@ module Sso
       # `access_denied` rather than `login_required`, because this is the one
       # failure a sign-in form cannot fix: signing in again grants nothing, and
       # answering login_required would send the application round a loop.
-      unless Grant.permits?(identity: session.identity, client: client)
+      # An application open to self-signup grants itself here, as a password
+      # sign-in there would: the realm session is that proof.
+      unless Grant.permits_or_enrolls!(identity: session.identity, client: client)
         return redirect_error("access_denied")
       end
 

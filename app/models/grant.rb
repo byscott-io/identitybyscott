@@ -38,6 +38,30 @@ class Grant < ApplicationRecord
     exists?(identity_id: identity.id, granted_client_id: client.id)
   end
 
+  # Whether this identity may use this application, granting it first where the
+  # application is open to self-signup.
+  #
+  # Only for the moments an identity has just been PROVEN -- a verified password,
+  # or a live realm session -- never for a continuation (refresh, code exchange,
+  # token exchange), which keep asking permits? and so never create anything.
+  #
+  # An application that anyone may sign up for gains nothing by refusing someone
+  # who already exists in its realm: they could not sign up again (the address
+  # is taken), so refusing left them with no way in at all. Signing in is the
+  # same decision signing up would have been. An invite-only application
+  # (self_signup off) is unchanged. A different realm never reaches here
+  # through a check that is not also enforced by the validation below.
+  def self.permits_or_enrolls!(identity:, client:)
+    return true if permits?(identity: identity, client: client)
+    return false unless client&.self_signup? && identity&.realm_id == client.realm_id
+
+    create!(identity: identity, client: client)
+    true
+  rescue ActiveRecord::RecordNotUnique
+    # A second request granted it first.
+    true
+  end
+
   private
 
   def client_must_be_in_the_identitys_realm
