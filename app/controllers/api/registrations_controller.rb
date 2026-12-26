@@ -83,7 +83,23 @@ module Api
         return render json: { status: "confirmation_sent" }, status: :accepted
       end
 
+      # Only where signing in would grant the application: telling someone to
+      # sign in to an invite-only one sends them to a refusal.
+      return render_sign_in_instead if identity.errors.of_kind?(:email, :taken) && Current.client.self_signup?
+
       render json: { errors: identity.errors.to_hash(true) }, status: :unprocessable_content
+    end
+
+    # The address already has an identity in this realm -- usually someone who
+    # signed up through another application in the suite. Telling them only
+    # "taken" left them nowhere: the way in is to sign in with that identity,
+    # which grants an application open to self-signup. Says no more than the
+    # "taken" answer it replaces (see render_errors).
+    def render_sign_in_instead
+      render json: {
+        errors: { email: [ "Email already has an account here. Sign in with it instead." ] },
+        sign_in_instead: true
+      }, status: :unprocessable_content
     end
   end
 end

@@ -394,6 +394,19 @@ RSpec.describe "the hosted login page" do
       expect(response.body).to include("not been enabled")
       expect(SsoSession.count).to eq(0)
     end
+
+    # Where /sso/authorize sends someone for an application open to self-signup:
+    # the posted password, behind the form's CSRF token, is what grants it.
+    it "grants an application open to self-signup on the posted password" do
+      identity.grants.destroy_all
+      client.update!(self_signup: true)
+
+      submit(email: identity.email, password: password)
+
+      expect(Grant.permits?(identity: identity, client: client)).to be(true)
+      expect(location.host).to eq("app.example.com")
+      expect(query).to have_key("code")
+    end
   end
 
   describe "a successful sign-in" do

@@ -133,7 +133,14 @@ module Sso
       # `access_denied` rather than `login_required`, because this is the one
       # failure a sign-in form cannot fix: signing in again grants nothing, and
       # answering login_required would send the application round a loop.
+      # An application open to self-signup is NOT granted here: this GET is
+      # reachable by a bare navigation with no CSRF token, and its only state
+      # change must stay minting a code. The login form is offered instead, and
+      # the password posted there (CSRF-protected) grants it through
+      # CredentialCheck, as signing in to the application directly would.
       unless Grant.permits?(identity: session.identity, client: client)
+        return offer_login(client) if client.self_signup?
+
         return redirect_error("access_denied")
       end
 

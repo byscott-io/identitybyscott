@@ -18,7 +18,8 @@
 #      somebody who does not know the password tells them the address exists.
 #   3. confirmation likewise.
 #   4. the grant is checked BEFORE any second factor, so nobody completes MFA
-#      only to be refused.
+#      only to be refused. An application open to self-signup grants itself to
+#      a proven identity from its realm at this step.
 #   5. MFA last, because it is the one step that continues rather than concludes.
 #
 # Returns an outcome rather than rendering, so the API answers in JSON and the
@@ -58,7 +59,9 @@ class CredentialCheck
 
     identity.reset_failed_attempts! if identity.failed_attempts.positive?
 
-    return failure(:not_granted, identity) unless Grant.permits?(identity: identity, client: @client)
+    # Where the application takes self-signup, a proven identity from its realm
+    # is granted it here rather than refused (see Grant.permits_or_enrolls!).
+    return failure(:not_granted, identity) unless Grant.permits_or_enrolls!(identity: identity, client: @client)
 
     return Result.new(outcome: :mfa_required, identity: identity) if identity.mfa_enabled?
 

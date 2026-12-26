@@ -89,4 +89,30 @@ RSpec.describe Grant do
       expect { sibling.destroy! }.to change(described_class, :count).by(-1)
     end
   end
+
+  describe ".permits_or_enrolls!" do
+    let(:open_client) { create(:client, realm: realm, self_signup: true) }
+
+    it "grants an application open to self-signup" do
+      expect(described_class.permits_or_enrolls!(identity: identity, client: open_client)).to be(true)
+      expect(described_class.permits?(identity: identity, client: open_client)).to be(true)
+    end
+
+    it "refuses an invite-only application and creates nothing" do
+      closed = create(:client, realm: realm)
+      identity
+
+      expect { described_class.permits_or_enrolls!(identity: identity, client: closed) }.not_to change(described_class, :count)
+      expect(described_class.permits_or_enrolls!(identity: identity, client: closed)).to be(false)
+    end
+
+    # Never reached through the request paths, which resolve the identity in the
+    # client's own realm -- checked here so the method holds on its own.
+    it "refuses an open application in another realm" do
+      foreign = create(:client, realm: create(:realm), self_signup: true)
+
+      expect(described_class.permits_or_enrolls!(identity: identity, client: foreign)).to be(false)
+      expect(described_class.where(granted_client_id: foreign.id)).to be_empty
+    end
+  end
 end

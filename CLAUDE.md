@@ -47,7 +47,15 @@ Validated values, never CSS, and never read from the request.
 realm is *not* permission to use the applications in it: authentication says who
 someone is, a grant says where they may take that. Signing up grants the
 application signed up through; every other application in the realm is a
-deliberate later step. A grant can only ever name an application in the
+deliberate later step -- unless that application is open to self-signup
+(`clients.self_signup`). There, an identity from the realm that proves its
+password is granted it on the spot, because it could not sign up there anyway:
+its address is taken. Only `Grant.permits_or_enrolls!` does that, and only
+from `CredentialCheck`. `/sso/authorize` never writes a grant -- it is a GET
+with no CSRF token -- so an ungranted self-signup application is offered the
+login form there instead of access_denied. Refresh, code and token exchange keep
+asking `permits?`, so revoking still ends a session. Signing up with an address
+already in the realm answers `sign_in_instead: true` for a self-signup client. A grant can only ever name an application in the
 identity's own realm, enforced rather than assumed. Revoking is deleting the
 row. The foreign key is `granted_client_id`, not `client_id`, because a uuid
 column called `client_id` sitting beside Client's public string `client_id`
