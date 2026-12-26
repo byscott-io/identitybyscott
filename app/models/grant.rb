@@ -41,9 +41,10 @@ class Grant < ApplicationRecord
   # Whether this identity may use this application, granting it first where the
   # application is open to self-signup.
   #
-  # Only for the moments an identity has just been PROVEN -- a verified password,
-  # or a live realm session -- never for a continuation (refresh, code exchange,
-  # token exchange), which keep asking permits? and so never create anything.
+  # Only for the moment an identity has just PROVEN its password (CredentialCheck,
+  # behind the API or the CSRF-protected login form) -- never for a continuation
+  # (refresh, code exchange, token exchange) nor /sso/authorize, a GET with no
+  # CSRF token. Those keep asking permits? and never create anything.
   #
   # An application that anyone may sign up for gains nothing by refusing someone
   # who already exists in its realm: they could not sign up again (the address

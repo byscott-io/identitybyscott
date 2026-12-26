@@ -387,20 +387,24 @@ RSpec.describe "GET /sso/authorize" do
       }.not_to change(AuthorizationCode, :count)
     end
 
-    # An application anyone may sign up for grants itself to someone the realm
-    # session already proves, as a password sign-in there would.
+    # An application anyone may sign up for is offered the login form, where
+    # the posted password grants it. This GET carries no CSRF token, so it
+    # writes no grant itself.
     context "when the application is open to self-signup" do
       before { ungranted_client.update!(self_signup: true) }
 
-      it "grants it and answers with a code" do
+      it "offers the login form, and writes no grant and no code" do
         sign_in_browser
 
-        get "/sso/authorize", params: params(
-          client_id: ungranted_client.client_id, redirect_uri: "https://other.example.com/cb"
-        )
+        expect {
+          get "/sso/authorize", params: params(
+            client_id: ungranted_client.client_id, redirect_uri: "https://other.example.com/cb"
+          )
+        }.not_to change(Grant, :count)
 
-        expect(query).to have_key("code")
-        expect(Grant.permits?(identity: identity, client: ungranted_client)).to be(true)
+        expect(response).to have_http_status(:see_other)
+        expect(location.path).to eq("/sso/login")
+        expect(query).not_to have_key("code")
       end
     end
   end

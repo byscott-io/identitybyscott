@@ -158,13 +158,23 @@ RSpec.describe "grants" do
   end
 
   describe "signing up with an address already in the realm" do
-    it "says to sign in instead" do
+    it "says to sign in instead where signing in would grant the application" do
+      other_client.update!(self_signup: true)
+
       post "/api/apps/#{other_client.client_id}/auth/sign_up",
            params: { email: "ada@example.com", password: password }, headers: origin(other_client)
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["sign_in_instead"]).to be(true)
       expect(response.parsed_body.dig("errors", "email").first).to match(/sign in/i)
+    end
+
+    it "keeps the plain answer for an invite-only application" do
+      post "/api/apps/#{other_client.client_id}/auth/sign_up",
+           params: { email: "ada@example.com", password: password }, headers: origin(other_client)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).not_to have_key("sign_in_instead")
     end
   end
 

@@ -83,7 +83,9 @@ module Api
         return render json: { status: "confirmation_sent" }, status: :accepted
       end
 
-      return render_sign_in_instead if identity.errors.of_kind?(:email, :taken)
+      # Only where signing in would grant the application: telling someone to
+      # sign in to an invite-only one sends them to a refusal.
+      return render_sign_in_instead if identity.errors.of_kind?(:email, :taken) && Current.client.self_signup?
 
       render json: { errors: identity.errors.to_hash(true) }, status: :unprocessable_content
     end
