@@ -32,7 +32,7 @@ RSpec.describe "Email confirmation" do
       end
 
       post "/api/apps/#{client.client_id}/auth/sign_up",
-           params: { user: { email: "fresh@example.com", password: "correct horse battery staple" } },
+           params: { user: { email: "fresh@example.com", password: "Correct horse battery staple 1" } },
            headers: headers, as: :json
       expect(response).to have_http_status(:accepted)
       expect(emailed).to be_present

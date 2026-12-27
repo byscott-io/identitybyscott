@@ -22,7 +22,7 @@ RSpec.describe "the post-logout redirect" do
     create(:client, realm: realm, allowed_origins: "https://app.example.com",
                     post_logout_redirect_uris: "#{home} #{farewell}")
   end
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

@@ -32,6 +32,44 @@ namespace :identity do
       puts "Applications in this realm may share a browser session once /authorize ships." if enabled
     end
 
+    desc <<~DESC
+      Make an identity an owner of its realm, able to change the realm's password
+      requirements from any application in it. KEY=sdk EMAIL=a@b.c [REMOVE=true]
+      The only way an owner is created: application admins cannot do this.
+    DESC
+    task owner: :environment do
+      realm = Realm.find_by!(key: ENV.fetch("KEY"))
+      identity = Identity.find_for_authentication_in_realm(realm, ENV.fetch("EMAIL")) ||
+                 abort("No identity with that address in #{realm.key}")
+
+      if ActiveModel::Type::Boolean.new.cast(ENV.fetch("REMOVE", "false"))
+        realm.realm_owners.where(identity: identity).destroy_all
+        puts "#{realm.key}: owner removed (#{identity.id})"
+      else
+        realm.realm_owners.find_or_create_by!(identity: identity)
+        puts "#{realm.key}: owner added (#{identity.id})"
+      end
+      puts "owners: #{realm.realm_owners.count}"
+    end
+
+    desc <<~DESC
+      Show or set a realm's password requirements. KEY=sdk
+        [MIN_LENGTH=8] [REQUIRE_LOWER=true] [REQUIRE_UPPER=true] [REQUIRE_DIGIT=true] [REQUIRE_SYMBOL=false]
+      Any change starts a new 30-day grace period for passwords that no longer comply.
+    DESC
+    task password_policy: :environment do
+      realm = Realm.find_by!(key: ENV.fetch("KEY"))
+      changes = PasswordPolicy::RULES.filter_map do |rule|
+        value = ENV.fetch(rule.to_s.upcase, nil)
+        [ rule, value ] unless value.nil?
+      end.to_h
+
+      abort(realm.errors.full_messages.join(", ")) if changes.any? && !realm.update_password_policy(changes)
+
+      puts "#{realm.key}: #{realm.password_policy.to_h} (revision #{realm.password_policy_revision}, " \
+           "changed #{realm.password_policy_changed_at.utc.iso8601})"
+    end
+
     desc "List realms"
     task list: :environment do
       Realm.order(:key).each do |realm|

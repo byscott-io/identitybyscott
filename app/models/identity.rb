@@ -27,21 +27,27 @@ class Identity < ApplicationRecord
   # which would also add a second email-format validation alongside the one
   # above.
   #
-  # MINIMUM 12. Longer than the NIST 800-63B floor of 8, because this server
-  # guards whole realms rather than one application, and because length is the
-  # only password rule that reliably helps -- no composition rules, per the same
-  # guidance. Migrated identities keep their existing hashes and are never
-  # revalidated, so this applies to new and reset passwords only.
+  # MINIMUM 8, the NIST 800-63B floor, and only a floor. Above it the realm's
+  # owner governs: Realm#password_policy sets the length and any character
+  # requirements, and every new, reset or changed password must meet it. A
+  # password set before a stricter policy keeps working; sign-in reports that
+  # it needs changing instead (see #password_change_signal).
   #
   # MAXIMUM 72 BYTES, and this one is not arbitrary: bcrypt silently truncates
   # at 72 bytes. Without this, a 100-character passphrase would have its last 28
   # bytes ignored with nothing to say so, and two different long passphrases
   # sharing a prefix would both unlock the account.
-  PASSWORD_RANGE = 12..72
+  PASSWORD_RANGE = PasswordPolicy::MIN_LENGTH_RANGE
 
   validates :password,
             length: { minimum: PASSWORD_RANGE.min },
             if: :password_required?
+
+  validate :password_meets_realm_policy, if: :password_required?
+
+  # A password that has just passed validation meets the current policy, so
+  # the verdict is recorded with it.
+  before_save :record_policy_verdict_for_new_password, if: :will_save_change_to_encrypted_password?
 
   # Checked in BYTES, not characters, which Rails' length validator cannot do.
   # bcrypt truncates at 72 BYTES, so a 25-character passphrase of multi-byte
@@ -74,6 +80,34 @@ class Identity < ApplicationRecord
   # need.
   def confirmation_required?
     realm.require_email_confirmation? && super
+  end
+
+  # --- Password policy --------------------------------------------------------
+
+  # Called wherever this server sees the plaintext of an EXISTING password --
+  # a successful sign-in. Records only whether it meets the realm's current
+  # policy. Nothing about the password itself is kept.
+  def record_password_policy_verdict!(password)
+    revision = realm.password_policy_revision
+    meets = realm.password_policy.satisfied_by?(password)
+    return if password_policy_revision == revision && password_meets_policy == meets
+
+    update_columns(password_policy_revision: revision, password_meets_policy: meets) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  # What an application is told about this identity's password, or nil.
+  #
+  #   { status: "recommended" | "required", deadline: <iso8601> }
+  #
+  # nil both when the password is known to comply and when nothing is known --
+  # a verdict from an older policy revision says nothing about the current one,
+  # and an application must not nag somebody on a guess.
+  def password_change_signal(now: Time.current)
+    return nil unless password_meets_policy == false
+    return nil unless password_policy_revision == realm.password_policy_revision
+
+    deadline = realm.password_change_deadline
+    { status: now < deadline ? "recommended" : "required", deadline: deadline.utc.iso8601 }
   end
 
   # Re-confirmation on email change follows the same realm setting.
@@ -164,6 +198,32 @@ class Identity < ApplicationRecord
     errors.add(:password,
                "is too long (maximum #{PASSWORD_RANGE.max} bytes; " \
                "#{password.bytesize} given). bcrypt ignores anything beyond that.")
+  end
+
+  # One error per broken rule, so a form can say exactly what is missing.
+  def password_meets_realm_policy
+    return if password.nil? || realm.nil?
+
+    policy = realm.password_policy
+    policy.violations(password).each do |violation|
+      # The floor's own length error already says "too short"; do not say it twice.
+      next if violation == "min_length" && password.length < PASSWORD_RANGE.min
+
+      errors.add(:password, policy.message_for(violation))
+    end
+  end
+
+  def record_policy_verdict_for_new_password
+    return if realm.nil?
+
+    # A hash written directly (an import) has no plaintext to judge: unknown.
+    if password.nil?
+      self.password_policy_revision = nil
+      self.password_meets_policy = nil
+    else
+      self.password_policy_revision = realm.password_policy_revision
+      self.password_meets_policy = realm.password_policy.satisfied_by?(password)
+    end
   end
 
   def normalize_email

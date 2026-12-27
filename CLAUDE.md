@@ -61,6 +61,27 @@ row. The foreign key is `granted_client_id`, not `client_id`, because a uuid
 column called `client_id` sitting beside Client's public string `client_id`
 is the confusion that class already warns about.
 
+**Password policy** — belongs to the realm, because the realm is what shares a
+password. `realms.password_min_length` (8–72, floor 8) and
+`password_require_lower/upper/digit/symbol`; default 8 with lower, upper and a
+number. `PasswordPolicy` is the one checker, deliberately small:
+corebyscott mirrors it for its live checklist, held together by the shared
+`spec/fixtures/password_policy_cases.json`, so change all three together. Every
+new, reset or changed password must comply. An existing one that does not
+still signs in: sign-in records only the VERDICT (`identities.password_meets_policy`
+against `password_policy_revision`; never the password or its traits) and every
+token then carries `password_change: {status, deadline}` -- "recommended" for 30
+days from `password_policy_changed_at`, then "required". A verdict from an older
+revision reads as unknown, so no signal. Reuse history and expiry are not
+offered: the first needs password-derived data kept, the second NIST advises
+against.
+
+**RealmOwner** — an identity allowed to change its realm's password policy, from
+any application in it. Created only by an operator
+(`rake identity:realm:owner`). An application's own admins are deliberately not
+enough: that is a role in one account of one application, and the policy binds
+the whole realm.
+
 ## Request shape
 
 ```
@@ -73,6 +94,9 @@ POST /sso/login                               (credentials; sets the cookie)
 POST /sso/login/mfa
 POST /api/apps/:client_id/auth/token          (redeems the code)
 POST /api/apps/:client_id/auth/confirm_email  (redeems an emailed confirmation token)
+GET  /api/apps/:client_id/password_policy     (public: rules + the realm's app names)
+GET  /api/apps/:client_id/auth/password_policy (rules + can_edit for the token's identity)
+PUT  /api/apps/:client_id/auth/password_policy (realm owners only)
 GET  /.well-known/jwks.json
 GET  /.well-known/openid-configuration
 ```
@@ -115,6 +139,8 @@ this server's is per-application. That is deliberate, not a gap.
 | `app/services/mfa_challenge.rb` | the short-lived token between password and TOTP |
 | `app/models/identity.rb` | credentials, TOTP, backup codes, realm-scoped lookup |
 | `app/models/grant.rb` | which applications an identity may use |
+| `app/models/password_policy.rb` | a realm's password rules and the one checker; mirrored in corebyscott |
+| `app/models/realm_owner.rb` | who may change a realm-wide setting, and why not an app admin |
 | `app/models/sso_session.rb` | the realm-wide browser session behind single sign-on |
 | `app/models/authorization_code.rb` | the redirect-borne code, and the rules for consuming it |
 | `app/controllers/sso/logins_controller.rb` | the hosted login page, and why HTML is safe here |

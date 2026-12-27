@@ -16,7 +16,7 @@ RSpec.describe "client resolution" do
   let!(:other) do
     create(:client, realm: realm, client_id: "other-app", allowed_origins: "https://b.example.com")
   end
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: target,
                       email: "ada@example.com", password: password, confirmed_at: Time.current)

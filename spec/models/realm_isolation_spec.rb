@@ -29,12 +29,12 @@ RSpec.describe "realm isolation" do
     end
 
     it "gives each its own password" do
-      a = create(:identity, realm: sdk, email: "scott@example.com", password: "sdk-password-here")
-      b = create(:identity, realm: church, email: "scott@example.com", password: "church-password!")
+      a = create(:identity, realm: sdk, email: "scott@example.com", password: "Sdk-password-here-1")
+      b = create(:identity, realm: church, email: "scott@example.com", password: "Church-password-1!")
 
-      expect(a.valid_password?("sdk-password-here")).to be(true)
-      expect(a.valid_password?("church-password!")).to be(false)
-      expect(b.valid_password?("church-password!")).to be(true)
+      expect(a.valid_password?("Sdk-password-here-1")).to be(true)
+      expect(a.valid_password?("Church-password-1!")).to be(false)
+      expect(b.valid_password?("Church-password-1!")).to be(true)
     end
 
     it "gives each its own MFA state" do
@@ -177,17 +177,18 @@ RSpec.describe "password rules" do
     expect(build(:identity, password: "")).not_to be_valid
   end
 
-  it "requires at least 12 characters" do
-    expect(build(:identity, password: "a" * 11)).not_to be_valid
-    expect(build(:identity, password: "a" * 12)).to be_valid
+  # The floor is 8; the realm's own policy governs above it (password_policy_spec).
+  it "requires at least 8 characters" do
+    expect(build(:identity, password: "Aa1#{'a' * 4}")).not_to be_valid
+    expect(build(:identity, password: "Aa1#{'a' * 5}")).to be_valid
   end
 
   # bcrypt SILENTLY truncates at 72 bytes. Without this, two different long
   # passphrases sharing a 72-byte prefix would both unlock the account, and the
   # person would never be told their password was cut short.
   it "refuses more than 72 bytes, because bcrypt would truncate" do
-    expect(build(:identity, password: "a" * 72)).to be_valid
-    expect(build(:identity, password: "a" * 73)).not_to be_valid
+    expect(build(:identity, password: "Aa1#{'a' * 69}")).to be_valid
+    expect(build(:identity, password: "Aa1#{'a' * 70}")).not_to be_valid
   end
 
   it "counts BYTES, not characters" do

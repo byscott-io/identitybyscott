@@ -25,7 +25,7 @@ RSpec.describe "device-grouped sessions" do
     create(:client, realm: realm, allowed_origins: "https://second.example.com",
                     redirect_uris: "https://second.example.com/callback")
   end
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

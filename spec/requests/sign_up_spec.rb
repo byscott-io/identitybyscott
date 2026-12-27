@@ -20,7 +20,7 @@ RSpec.describe "POST auth/sign_up" do
     Current.reset
   end
 
-  def sign_up(email: "new@example.com", password: "correct horse battery staple")
+  def sign_up(email: "new@example.com", password: "Correct horse battery staple 1")
     post "/api/apps/#{client.client_id}/auth/sign_up",
          params: { email: email, password: password, first_name: "Ada" },
          headers: { "Origin" => "https://app.example.com" }
@@ -153,7 +153,7 @@ RSpec.describe "POST auth/sign_up" do
     def sign_up_nested(email: "nested@example.com")
       post "/api/apps/#{client.client_id}/auth/sign_up",
            params: { account: { name: "Kitchen" },
-                     user: { email: email, password: "correct horse battery staple", first_name: "Ada" } },
+                     user: { email: email, password: "Correct horse battery staple 1", first_name: "Ada" } },
            headers: { "Origin" => "https://app.example.com" },
            as: :json
     end

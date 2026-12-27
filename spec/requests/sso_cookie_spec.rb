@@ -17,7 +17,7 @@ RSpec.describe "the single sign-on cookie" do
   let(:signing_key) { OpenSSL::PKey::RSA.generate(2048) }
   let(:realm) { create(:realm, require_email_confirmation: false, sso_enabled: true) }
   let(:client) { create(:client, realm: realm, allowed_origins: "https://app.example.com") }
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

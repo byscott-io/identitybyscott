@@ -16,7 +16,17 @@
   <input type="hidden" name="token" value="<%= @token %>">
 
   <label for="password">New password</label>
-  <input type="password" id="password" name="password" autocomplete="new-password" required autofocus>
+  <%# No script on this page, so the realm's rules are listed rather than
+      checked live. The server checks them on submit either way. %>
+  <% if (policy = @client&.realm&.password_policy) %>
+    <ul class="requirements" id="password-requirements">
+      <% policy.descriptions.each do |line| %>
+        <li><%= line %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <input type="password" id="password" name="password" autocomplete="new-password" required autofocus
+         <% if policy %>minlength="<%= policy.min_length %>" aria-describedby="password-requirements"<% end %>>
 
   <label for="password_confirmation">Confirm new password</label>
   <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>

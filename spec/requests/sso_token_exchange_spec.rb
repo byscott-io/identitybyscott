@@ -85,7 +85,7 @@ RSpec.describe "POST /api/apps/:client_id/auth/token" do
       sso_keys = exchange(code: code).keys
 
       post "/api/apps/#{client.client_id}/auth/sign_in",
-           params: { email: identity.email, password: "correct horse battery staple" },
+           params: { email: identity.email, password: "Correct horse battery staple 1" },
            headers: origin
 
       expect(sso_keys.sort).to eq(response.parsed_body.keys.sort)
