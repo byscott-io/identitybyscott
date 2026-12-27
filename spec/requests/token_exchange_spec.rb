@@ -13,7 +13,7 @@ RSpec.describe "POST auth/exchange" do
   let(:realm) { create(:realm, require_email_confirmation: false) }
   let(:caller_app) { create(:client, realm: realm, allowed_origins: "https://a.example.com") }
   let(:target_app) { create(:client, realm: realm, allowed_origins: "https://b.example.com") }
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: caller_app, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

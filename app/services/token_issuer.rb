@@ -83,6 +83,14 @@ class TokenIssuer
     # helper -- simply has no sid, and nothing may assume one is present.
     claims[:sid] = @session.id if @session
 
+    # The realm's password policy says this identity's password must change:
+    # { status: "recommended" | "required", deadline: <iso8601> }. Absent when
+    # the password meets the policy or nothing is known. Carried on every
+    # token, including refreshed and single-sign-on ones that never saw a
+    # password, so the application's server can act on it without asking here.
+    password_change = @identity.password_change_signal
+    claims[:password_change] = password_change if password_change
+
     PROFILE_CLAIMS.each do |claim, attribute|
       value = @identity.public_send(attribute)
       claims[claim] = value if value.present?

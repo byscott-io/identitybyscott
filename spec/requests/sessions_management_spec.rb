@@ -20,7 +20,7 @@ RSpec.describe "central session management" do
       create(:grant, identity: identity, client: app)
     end
   end
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

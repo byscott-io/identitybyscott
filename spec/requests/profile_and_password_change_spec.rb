@@ -10,7 +10,7 @@ RSpec.describe "profile, password change and backup-code status" do
   let(:signing_key) { OpenSSL::PKey::RSA.generate(2048) }
   let(:realm) { create(:realm, require_email_confirmation: false) }
   let(:client) { create(:client, realm: realm, allowed_origins: "https://app.example.com") }
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current,
@@ -39,18 +39,18 @@ RSpec.describe "profile, password change and backup-code status" do
   describe "PUT /auth/change_password" do
     it "changes the password when the current one is correct" do
       put "/api/apps/#{client.client_id}/auth/change_password",
-          params: { current_password: password, password: "a-brand-new-passphrase" },
+          params: { current_password: password, password: "A-brand-new-passphrase-2" },
           headers: authed
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["message"]).to match(/changed/i)
-      expect(identity.reload.valid_password?("a-brand-new-passphrase")).to be true
+      expect(identity.reload.valid_password?("A-brand-new-passphrase-2")).to be true
       expect(identity.valid_password?(password)).to be false
     end
 
     it "refuses a wrong current password and leaves the old one working" do
       put "/api/apps/#{client.client_id}/auth/change_password",
-          params: { current_password: "not-the-password", password: "a-brand-new-passphrase" },
+          params: { current_password: "not-the-password", password: "A-brand-new-passphrase-2" },
           headers: authed
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -73,7 +73,7 @@ RSpec.describe "profile, password change and backup-code status" do
       expect(identity.reload.access_locked?).to be true
 
       put "/api/apps/#{client.client_id}/auth/change_password",
-          params: { current_password: password, password: "a-brand-new-passphrase" },
+          params: { current_password: password, password: "A-brand-new-passphrase-2" },
           headers: authed
 
       expect(response).to have_http_status(:ok)
@@ -82,7 +82,7 @@ RSpec.describe "profile, password change and backup-code status" do
 
     it "requires authentication" do
       put "/api/apps/#{client.client_id}/auth/change_password",
-          params: { current_password: password, password: "a-brand-new-passphrase" },
+          params: { current_password: password, password: "A-brand-new-passphrase-2" },
           headers: { "Origin" => "https://app.example.com" }
 
       expect(response).to have_http_status(:unauthorized)
@@ -95,7 +95,7 @@ RSpec.describe "profile, password change and backup-code status" do
       challenge = MfaChallenge.issue(identity: identity, client: client)
 
       put "/api/apps/#{client.client_id}/auth/change_password",
-          params: { current_password: password, password: "a-brand-new-passphrase" },
+          params: { current_password: password, password: "A-brand-new-passphrase-2" },
           headers: authed(challenge)
 
       expect(response).to have_http_status(:unauthorized)

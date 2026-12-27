@@ -14,7 +14,7 @@ RSpec.describe "the hosted password pages" do
   end
   let!(:identity) do
     create(:identity, realm: realm, signup_client: nil, email: "ada@example.com",
-                      password: "correct horse battery staple", confirmed_at: Time.current)
+                      password: "Correct horse battery staple 1", confirmed_at: Time.current)
   end
 
   around do |example|
@@ -116,10 +116,10 @@ RSpec.describe "the hosted password pages" do
     let(:raw) { identity.send_reset_password_instructions }
 
     it "sets the new password and offers the way back to sign in, without signing in" do
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       expect(response).to have_http_status(:ok)
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(true)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(true)
       expect(response.body).to include("https://app.example.com")
       expect(response.cookies.keys.grep(/sso/i)).to be_empty
     end
@@ -134,19 +134,32 @@ RSpec.describe "the hosted password pages" do
       end
     end
 
+    # No script on the page, so the realm's rules are listed for the person
+    # typing, and checked on submit.
+    it "lists the realm's password requirements and enforces them" do
+      client.realm.update_password_policy(min_length: 10, require_symbol: true)
+      get "/sso/password/reset/#{raw}?client_id=#{client.client_id}"
+
+      expect(response.body).to include("At least 10 characters", "A symbol", %(minlength="10"))
+
+      reset(raw, "Abcdefghi1")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("must include a symbol")
+    end
+
     it "clears a lock" do
       identity.lock_access!(send_instructions: false)
 
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       expect(identity.reload.access_locked?).to be(false)
     end
 
     it "refuses passwords that do not match" do
-      reset(raw, "a brand new passphrase", "something else entirely")
+      reset(raw, "A brand new passphrase 2", "something else entirely")
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(false)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(false)
     end
 
     it "refuses a password the rules reject, and says why" do
@@ -158,7 +171,7 @@ RSpec.describe "the hosted password pages" do
     end
 
     it "refuses an unknown token" do
-      reset("not-a-token", "a brand new passphrase")
+      reset("not-a-token", "A brand new passphrase 2")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("invalid or has expired")
@@ -166,19 +179,19 @@ RSpec.describe "the hosted password pages" do
 
     it "refuses an expired token" do
       token = raw
-      travel_to(1.year.from_now) { reset(token, "a brand new passphrase") }
+      travel_to(1.year.from_now) { reset(token, "A brand new passphrase 2") }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("invalid or has expired")
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(false)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(false)
     end
 
     it "offers no way back to an application in another realm" do
       outsider = create(:client, realm: create(:realm), app_base_url: "https://elsewhere.example.com")
 
       post "/sso/password/reset?client_id=#{outsider.client_id}",
-           params: { token: raw, password: "a brand new passphrase",
-                     password_confirmation: "a brand new passphrase", authenticity_token: csrf_token }
+           params: { token: raw, password: "A brand new passphrase 2",
+                     password_confirmation: "A brand new passphrase 2", authenticity_token: csrf_token }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("https://elsewhere.example.com")

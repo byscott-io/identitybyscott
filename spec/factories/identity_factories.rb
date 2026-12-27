@@ -17,7 +17,7 @@ FactoryBot.define do
   factory :identity do
     realm
     sequence(:email) { |n| "person#{n}@example.com" }
-    password { "correct horse battery staple" }
+    password { "Correct horse battery staple 1" }
 
     # Every notification needs a client to build its URL from, because the link
     # must land in the app rather than here.

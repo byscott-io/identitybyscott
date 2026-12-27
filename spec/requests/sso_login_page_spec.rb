@@ -32,7 +32,7 @@ RSpec.describe "the hosted login page" do
     create(:client, realm: realm, redirect_uris: callback,
                     allowed_origins: "https://app.example.com")
   end
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

@@ -13,7 +13,7 @@ RSpec.describe "grants" do
   let(:realm) { create(:realm, require_email_confirmation: false) }
   let(:client) { create(:client, realm: realm, allowed_origins: "https://app.example.com") }
   let(:other_client) { create(:client, realm: realm, allowed_origins: "https://other.example.com") }
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let!(:identity) do
     create(:identity, realm: realm, signup_client: client, email: "ada@example.com",
                       password: password, confirmed_at: Time.current)

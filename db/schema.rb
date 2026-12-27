@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -93,12 +93,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "signup_client_id"
+    t.integer "password_policy_revision"
+    t.boolean "password_meets_policy"
     t.index "realm_id, lower((email)::text)", name: "index_identities_on_realm_and_lower_email", unique: true
     t.index ["confirmation_token"], name: "index_identities_on_confirmation_token", unique: true
     t.index ["realm_id"], name: "index_identities_on_realm_id"
     t.index ["reset_password_token"], name: "index_identities_on_reset_password_token", unique: true
     t.index ["signup_client_id"], name: "index_identities_on_signup_client_id"
     t.index ["unlock_token"], name: "index_identities_on_unlock_token", unique: true
+  end
+
+  create_table "realm_owners", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "realm_id", null: false
+    t.uuid "identity_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["identity_id"], name: "index_realm_owners_on_identity_id"
+    t.index ["realm_id", "identity_id"], name: "index_realm_owners_on_realm_id_and_identity_id", unique: true
+    t.index ["realm_id"], name: "index_realm_owners_on_realm_id"
   end
 
   create_table "realms", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -111,6 +123,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
     t.jsonb "theme", default: {}, null: false
     t.binary "theme_logo_data"
     t.string "theme_logo_content_type"
+    t.integer "password_min_length", default: 8, null: false
+    t.boolean "password_require_lower", default: true, null: false
+    t.boolean "password_require_upper", default: true, null: false
+    t.boolean "password_require_digit", default: true, null: false
+    t.boolean "password_require_symbol", default: false, null: false
+    t.integer "password_policy_revision", default: 1, null: false
+    t.datetime "password_policy_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["key"], name: "index_realms_on_key", unique: true
   end
 
@@ -318,6 +337,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_190000) do
   add_foreign_key "grants", "identities"
   add_foreign_key "identities", "clients", column: "signup_client_id"
   add_foreign_key "identities", "realms"
+  add_foreign_key "realm_owners", "identities"
+  add_foreign_key "realm_owners", "realms"
   add_foreign_key "sessions", "clients"
   add_foreign_key "sessions", "identities"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

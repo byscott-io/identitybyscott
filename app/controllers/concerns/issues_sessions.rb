@@ -68,8 +68,13 @@ module IssuesSessions
     )
 
     issuer = TokenIssuer.new(identity: identity, client: Current.client, session: session)
+    password_change = identity.password_change_signal
 
     {
+      # Also in the access token; repeated here so a browser can show the
+      # notice without decoding a JWT.
+      **(password_change ? { password_change: password_change } : {}),
+
       access_token: issuer.access_token,
       token_type: "Bearer",
       expires_in: TokenIssuer::ACCESS_TOKEN_TTL.to_i,

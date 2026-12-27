@@ -100,6 +100,13 @@ Rails.application.routes.draw do
     put "auth/change_password", to: "password_changes#update"
     put "auth/profile", to: "profiles#update"
 
+    # The realm's password requirements. The unauthenticated read feeds the
+    # checklist on sign-up and reset forms; the authenticated pair says who may
+    # change them and is the only way to (realm owners only).
+    get "password_policy", to: "password_policies#show"
+    get "auth/password_policy", to: "realm_password_policies#show"
+    put "auth/password_policy", to: "realm_password_policies#update"
+
     # Exchange this application's token for one usable at another application
     # in the same realm, for the same identity. Gated on that identity holding
     # a grant for the target.

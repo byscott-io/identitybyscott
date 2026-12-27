@@ -6,7 +6,7 @@ RSpec.describe "MFA verification and password recovery" do
   let(:signing_key) { OpenSSL::PKey::RSA.generate(2048) }
   let(:realm) { create(:realm, require_email_confirmation: false) }
   let(:client) { create(:client, realm: realm, allowed_origins: "https://app.example.com") }
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
   let(:mfa_secret) { ROTP::Base32.random }
   let(:backup_code) { "abcd-1234" }
   let!(:identity) do
@@ -193,10 +193,10 @@ RSpec.describe "MFA verification and password recovery" do
     it "changes the password" do
       raw = identity.send_reset_password_instructions
 
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       expect(response).to have_http_status(:ok)
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(true)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(true)
     end
 
     # Applications own the reset form and normally confirm there, so most
@@ -209,32 +209,32 @@ RSpec.describe "MFA verification and password recovery" do
       raw = identity.send_reset_password_instructions
 
       post "/api/apps/#{client.client_id}/auth/reset_password",
-           params: { token: raw, password: "a brand new passphrase",
+           params: { token: raw, password: "A brand new passphrase 2",
                      password_confirmation: "something else entirely" },
            headers: headers
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(false)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(false)
     end
 
     it "still accepts a reset with no confirmation sent at all" do
       raw = identity.send_reset_password_instructions
 
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       expect(response).to have_http_status(:ok)
-      expect(identity.reload.valid_password?("a brand new passphrase")).to be(true)
+      expect(identity.reload.valid_password?("A brand new passphrase 2")).to be(true)
     end
 
     it "refuses a token that was never issued" do
-      reset("made-up-token", "a brand new passphrase")
+      reset("made-up-token", "A brand new passphrase 2")
 
       expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "cannot be replayed" do
       raw = identity.send_reset_password_instructions
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       reset(raw, "another passphrase entirely")
 
@@ -247,7 +247,7 @@ RSpec.describe "MFA verification and password recovery" do
       identity.lock_access!
       raw = identity.send_reset_password_instructions
 
-      reset(raw, "a brand new passphrase")
+      reset(raw, "A brand new passphrase 2")
 
       expect(identity.reload).not_to be_access_locked
     end

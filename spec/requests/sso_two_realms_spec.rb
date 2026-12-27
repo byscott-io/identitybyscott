@@ -31,7 +31,7 @@ RSpec.describe "single sign-on across two realms" do
     create(:client, realm: realm_b, redirect_uris: callback_b, allowed_origins: "https://b.example.com")
   end
 
-  let(:password) { "correct horse battery staple" }
+  let(:password) { "Correct horse battery staple 1" }
 
   # The SAME address in both realms, deliberately. Email is unique per realm, so
   # these are two unrelated people as far as this server is concerned -- which is

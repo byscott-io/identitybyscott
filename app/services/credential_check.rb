@@ -54,6 +54,12 @@ class CredentialCheck
       return failure(:invalid)
     end
 
+    # The one moment an existing password is seen in plaintext. Only the
+    # verdict -- meets the realm's policy or not -- is kept, never the password
+    # or anything about it. Recorded before the remaining checks so a locked or
+    # ungranted sign-in still learns it; it gates nothing.
+    identity.record_password_policy_verdict!(@password)
+
     return failure(:locked, identity) if identity.access_locked?
     return failure(:unconfirmed, identity) unless identity.active_for_authentication?
 
