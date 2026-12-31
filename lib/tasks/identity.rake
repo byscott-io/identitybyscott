@@ -70,11 +70,30 @@ namespace :identity do
            "changed #{realm.password_policy_changed_at.utc.iso8601})"
     end
 
+    desc <<~DESC
+      Show, set or clear a realm's login host. KEY=sdk [HOST=sdk.login.example.com] [CLEAR=true]
+      The host must already route to this server with a valid certificate: from the
+      moment it is set, the realm's login and password pages render ONLY there.
+      CLEAR=true puts the realm back on this server's default address (the rollback).
+    DESC
+    task login_host: :environment do
+      realm = Realm.find_by!(key: ENV.fetch("KEY"))
+
+      if ActiveModel::Type::Boolean.new.cast(ENV.fetch("CLEAR", "false"))
+        realm.update!(login_host: nil)
+      elsif ENV["HOST"].present?
+        realm.update(login_host: ENV.fetch("HOST")) || abort(realm.errors.full_messages.join(", "))
+      end
+
+      puts "#{realm.key}: login_host=#{realm.login_host || '(none: default address)'}"
+    end
+
     desc "List realms"
     task list: :environment do
       Realm.order(:key).each do |realm|
-        puts format("%-20s %-28s identities:%-5d clients:%d",
-                    realm.key, realm.name, realm.identities.count, realm.clients.count)
+        puts format("%-20s %-28s identities:%-5d clients:%-3d login_host:%s",
+                    realm.key, realm.name, realm.identities.count, realm.clients.count,
+                    realm.login_host || "-")
       end
     end
   end

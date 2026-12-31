@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -130,7 +130,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_120000) do
     t.boolean "password_require_symbol", default: false, null: false
     t.integer "password_policy_revision", default: 1, null: false
     t.datetime "password_policy_changed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.string "login_host"
     t.index ["key"], name: "index_realms_on_key", unique: true
+    t.index ["login_host"], name: "index_realms_on_login_host", unique: true, where: "(login_host IS NOT NULL)"
   end
 
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

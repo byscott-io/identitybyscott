@@ -73,7 +73,24 @@ class IdentityMailer < ApplicationMailer
   def hosted_url(route, identity, **query)
     client = client_for(identity)
     query = { client_id: client.client_id }.merge(query) if client
-    "#{issuer_base_url}#{Rails.application.routes.url_helpers.public_send(route, query)}"
+    "#{hosted_base_url(identity)}#{Rails.application.routes.url_helpers.public_send(route, query)}"
+  end
+
+  # Where this identity's realm serves its hosted pages: its login host when it
+  # has one, this server's own address otherwise. The link goes straight there
+  # rather than through a redirect from the default address, so the address in
+  # the mail is the one a password manager has saved.
+  #
+  # Scheme and port follow the issuer, so a local or test issuer builds a link
+  # that works locally.
+  def hosted_base_url(identity)
+    base = issuer_base_url
+    return base unless identity.realm.hosted_login?
+
+    uri = URI.parse(base)
+    uri.host = identity.realm.login_host
+    uri.path = ""
+    uri.to_s
   end
 
   # This server's public address, which is the token issuer. Production must
