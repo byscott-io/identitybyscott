@@ -12,6 +12,9 @@ already made or easily made. This file is the map.
 **Realm** — a suite of applications that share identities. Realms are fully
 isolated: the same email address is a *different* identity in each, with its own
 password and its own MFA. `realms.key`, `require_email_confirmation`.
+Optionally `realms.login_host`: a hostname of its own for the hosted pages, so
+password managers keep one password per realm. Once set, those pages render only
+there -- see `docs/LOGIN_HOSTS.md` before switching a realm on.
 
 **Identity** — a person, within one realm. The `uuid` primary key is the OIDC
 `sub` and the only cross-application key for that person. Never the email, which
@@ -151,6 +154,7 @@ this server's is per-application. That is deliberate, not a gap.
 | `app/models/theme.rb`, `app/services/theme_css.rb` | appearance tokens: validated in, re-checked out |
 | `app/controllers/sso/authorizations_controller.rb` | `/sso/authorize`; the validation ORDER is the security property |
 | `app/controllers/api/tokens_controller.rb` | redeems a code; consumes BEFORE verifying, deliberately |
+| `app/controllers/concerns/realm_host.rb` | which host a realm's hosted pages are served on, redirected to or refused |
 | `app/controllers/concerns/sso_cookie.rb` | the only cookie this server sets, and its attributes |
 | `app/controllers/api/confirmations_controller.rb` | redeems an emailed confirmation token (realm-scoped, never a login) and resends |
 | `app/services/mail_api_delivery.rb` | the ActionMailer delivery method; why not the mail service's own gem |

@@ -33,6 +33,7 @@ module Sso
   # beyond minting a code must NOT be added behind this cookie.
   class AuthorizationsController < ApplicationController
     include SsoCookie
+    include RealmHost
 
     # The cookie is a bearer credential and this endpoint is a GET, so it is
     # cheap to hammer. Keyed on the address rather than the cookie: an attacker
@@ -67,6 +68,21 @@ module Sso
         # real client with a wrong URI and an invented client are the same
         # response, so neither question can be asked.
         return render_local_error("unregistered redirect_uri")
+      end
+
+      # The realm's login host, if it has one, and only once the client and its
+      # redirect_uri are both known good -- so neither this redirect nor the
+      # refusal can be used to ask which clients exist: an invented client and
+      # a real one with a wrong URI are still the same 400 above.
+      #
+      # On this server's default address, a realm that has a login host is
+      # sent there with the request intact, and validated again from scratch
+      # on arrival. On a login host, a client from another realm is refused
+      # with the same answer as an unknown one: a login host serves its own
+      # realm and nothing else.
+      case realm_host_placement(client.realm)
+      when :refuse then return render_local_error("client is not in this login host's realm")
+      when :redirect then return redirect_to_login_host(client.realm, status: :found)
       end
 
       # From here, every answer goes back to a URI this client registered.

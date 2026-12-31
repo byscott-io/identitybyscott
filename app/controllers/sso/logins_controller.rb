@@ -38,6 +38,7 @@ module Sso
     # shared with the password pages so neither can drift weaker.
     include HostedPage
     include SsoCookie
+    include RealmHost
 
     # The single door into a whole realm, so keyed on both the address and the
     # IP -- either alone is trivially sidestepped by rotating the other. Matches
@@ -59,7 +60,7 @@ module Sso
     # password into.
     def new
       pending = PendingAuthorization.decode(params[:authorization])
-      client = resolve_client!(pending)
+      client = resolve_client!(pending, redirect: true)
       return if performed?
 
       render_login(pending: pending, client: client, status: :ok)
@@ -151,9 +152,27 @@ module Sso
       )
     end
 
-    def resolve_client!(pending)
+    # The client the signed authorization names -- served only on the host its
+    # realm belongs on (see RealmHost).
+    #
+    # Only the GET may be redirected to a login host. A credential POST that
+    # arrives on the wrong host is answered as expired rather than accepted or
+    # forwarded: a realm with a login host takes passwords there and nowhere
+    # else, and a 307 would re-post the password to a second host.
+    def resolve_client!(pending, redirect: false)
       client = Client.active.find_by(client_id: pending[:client_id])
-      render_expired if client.nil?
+      return render_expired if client.nil?
+
+      case realm_host_placement(client.realm)
+      when :redirect
+        return redirect_to_login_host(client.realm) if redirect
+
+        log_refused_on_login_host(client.realm)
+        render_expired
+      when :refuse
+        log_refused_on_login_host(client.realm)
+        render_expired
+      end
 
       client
     end

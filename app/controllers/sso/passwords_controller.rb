@@ -26,6 +26,7 @@ module Sso
   # for both; it grants nothing. The reset itself is decided by the token alone.
   class PasswordsController < ActionController::Base
     include HostedPage
+    include RealmHost
 
     # The forgot form needs no password, so it is the easiest door to abuse.
     # Matches the credential API's limits for the same request.
@@ -37,6 +38,7 @@ module Sso
                with: -> { too_many_requests }
 
     before_action :load_client
+    before_action :place_on_login_host
 
     def new
       return render_unknown_client if @client.nil?
@@ -114,6 +116,55 @@ module Sso
     # No application, so no realm to look the address up in. A dead end, like
     # the sign-in page's expired notice: the application links here with its
     # own client_id.
+    # The pages render only on the host the realm belongs on (see RealmHost).
+    #
+    # The realm comes from the client, as everywhere else. A reset link with no
+    # client -- one sent before links carried it -- falls back to the identity
+    # its token names, so an old link still lands on the realm's login host
+    # rather than rendering a password form on the default address.
+    #
+    # A GET on the default address is redirected with its path and query
+    # intact. A POST is refused: these pages take passwords, and a realm with a
+    # login host takes them there and nowhere else.
+    #
+    # Both are checked when both are present. The client only themes the page,
+    # and the token is what decides whose password changes, so a link whose
+    # token belongs to a realm served elsewhere is placed by that realm, not by
+    # whichever client_id it happens to carry.
+    def place_on_login_host
+      realms = [ @client&.realm, token_realm ].compact.uniq
+      placements = realms.index_with { |realm| realm_host_placement(realm) }
+
+      refused = placements.key(:refuse)
+      return refuse_on_this_host(refused) if refused
+
+      moved = placements.key(:redirect)
+      return if moved.nil?
+      return redirect_to_login_host(moved) if request.get? && realms.one?
+
+      refuse_on_this_host(moved)
+    end
+
+    def token_realm
+      token = action_name == "update" ? request.request_parameters["token"] : reset_token_from_link
+      return nil if token.blank?
+
+      Identity.with_reset_password_token(token.to_s)&.realm
+    end
+
+    def reset_token_from_link
+      return nil unless action_name == "edit"
+
+      request.path_parameters[:token] || request.query_parameters["token"]
+    end
+
+    # Answered the way a page with no usable client or token already is, so a
+    # login host says nothing about realms it does not serve.
+    def refuse_on_this_host(realm)
+      log_refused_on_login_host(realm)
+      %w[edit update].include?(action_name) ? render_bad_link : render_unknown_client
+    end
+
     def render_unknown_client
       render :unknown_client, status: :unprocessable_content
     end

@@ -75,6 +75,55 @@ class Realm < ApplicationRecord
     sso_enabled?
   end
 
+  # A login host: the hostname this realm's hosted login and password pages are
+  # served on, in place of this server's own address. Optional; nil keeps the
+  # realm on the default address, exactly as before.
+  #
+  # Why a realm would want one: password managers save a login by web address,
+  # so realms that all share this server's hostname look like one site with
+  # several passwords for the same email. A host per realm gives each its own.
+  #
+  # Per REALM, never per application. The realm session is a host-only cookie,
+  # so a host per application would be a separate session per application and
+  # single sign-on would stop.
+  #
+  # Lowercase letters, digits, hyphens and dots, at least two labels. Not a URL:
+  # the scheme and port follow the request, so this is only ever a hostname.
+  LOGIN_HOST_FORMAT = /\A(?=.{1,253}\z)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/
+
+  normalizes :login_host, with: ->(host) { host.to_s.strip.downcase.presence }
+
+  validates :login_host, uniqueness: true, format: { with: LOGIN_HOST_FORMAT }, allow_nil: true
+  validate :login_host_is_not_the_default_host
+
+  def hosted_login?
+    login_host.present?
+  end
+
+  # The realm whose login host a request arrived on, or nil for any other host
+  # -- this server's own address included.
+  #
+  # The host is only ever compared with stored values, never trusted as a
+  # parameter: an unrecognised Host header resolves to nil, which is the
+  # default behaviour, and a recognised one can only narrow what is served
+  # (see RealmHost).
+  def self.for_login_host(host)
+    host = host.to_s.downcase
+    return nil if host.empty?
+
+    find_by(login_host: host)
+  end
+
+  # This server's own hostname, from the issuer. A realm whose login host was
+  # set to it would claim every request on the default address, and every other
+  # realm's sign-in would be refused there.
+  def self.default_host
+    issuer = ENV.fetch("IDENTITY_ISSUER", nil)
+    issuer.present? ? URI.parse(issuer).host&.downcase : nil
+  rescue URI::InvalidURIError
+    nil
+  end
+
   # Resolve a realm from the client_id a request presents. The ONLY way a realm
   # is ever determined: it is never read from a parameter, because an app that
   # could send realm=church could claim any realm and the isolation would be
@@ -84,6 +133,13 @@ class Realm < ApplicationRecord
   end
 
   private
+
+  def login_host_is_not_the_default_host
+    return if login_host.nil?
+    return unless login_host == self.class.default_host
+
+    errors.add(:login_host, "cannot be this server's own address")
+  end
 
   def cast_policy_value(rule, value)
     return value.to_i if rule == :min_length && value.to_s.match?(/\A\d+\z/)
