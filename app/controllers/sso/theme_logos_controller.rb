@@ -14,12 +14,12 @@ module Sso
     include ActionController::Head
     include AbstractController::Callbacks
     include ActionController::Rendering
+    include RealmHost
 
     def show
       client = Client.active.find_by(client_id: request.query_parameters["client_id"])
       # A login host shows its own realm's pages only, logos included.
-      host_realm = Realm.for_login_host(request.host)
-      client = nil if client && host_realm && client.realm_id != host_realm.id
+      client = nil if client && realm_host_placement(client.realm) == :refuse
       owner = client && Theme.resolve_logo(client)
 
       return head(:not_found) if owner.nil?

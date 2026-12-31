@@ -161,20 +161,26 @@ module Sso
     # else, and a 307 would re-post the password to a second host.
     def resolve_client!(pending, redirect: false)
       client = Client.active.find_by(client_id: pending[:client_id])
-      return render_expired if client.nil?
+      if client.nil?
+        render_expired
+        return nil
+      end
 
       case realm_host_placement(client.realm)
       when :redirect
-        return redirect_to_login_host(client.realm) if redirect
-
-        log_refused_on_login_host(client.realm)
-        render_expired
+        redirect ? redirect_to_login_host(client.realm) : refuse_on_this_host(client.realm)
+        return nil
       when :refuse
-        log_refused_on_login_host(client.realm)
-        render_expired
+        refuse_on_this_host(client.realm)
+        return nil
       end
 
       client
+    end
+
+    def refuse_on_this_host(realm)
+      log_refused_on_login_host(realm)
+      render_expired
     end
 
     def render_login(pending: nil, client: nil, error: nil, status: :unprocessable_content)
