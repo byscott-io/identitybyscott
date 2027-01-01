@@ -20,7 +20,7 @@ class PendingAuthorization
   # half-finished login does not stay resumable all day.
   EXPIRY = 15.minutes
 
-  KEYS = %i[client_id redirect_uri state code_challenge nonce scope].freeze
+  KEYS = %i[client_id redirect_uri state code_challenge nonce scope ui_locales].freeze
 
   class Invalid < StandardError; end
 

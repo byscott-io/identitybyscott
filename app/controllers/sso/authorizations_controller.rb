@@ -202,7 +202,10 @@ module Sso
         state: @state,
         code_challenge: requested["code_challenge"],
         nonce: requested["nonce"],
-        scope: requested["scope"]
+        scope: requested["scope"],
+        # OIDC's way for the application to say which language the person
+        # wants the login page in. Cleaned before signing. See PageLanguage.
+        ui_locales: PageLanguage.clean_ui_locales(requested["ui_locales"])
       )), status: :see_other
     end
 

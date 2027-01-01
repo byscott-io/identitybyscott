@@ -67,6 +67,7 @@ class WellKnownController < ApplicationController
       token_endpoint_auth_methods_supported: [ "client_secret_post" ],
       subject_types_supported: [ "public" ],
       scopes_supported: %w[openid profile email],
+      ui_locales_supported: I18n.available_locales.map(&:to_s),
       service_documentation: "#{issuer}/docs"
     }
   end

@@ -204,6 +204,15 @@ advertising it would misrepresent something this server does differently on
 purpose: credential endpoints here are a plain API, which is honest about not
 being OAuth.
 
+## Every word in every language
+
+The hosted pages and mail take their wording from
+`config/locales/identity.{en,es,fr}.yml`, never a literal in a view or a
+subject line. A key added in English goes into `.es` and `.fr` in the same
+change; `spec/i18n/locale_parity_spec.rb` fails otherwise, because at runtime
+English would fill the gap silently. Spanish is neutral Latin American with
+tú, French is France with vous.
+
 ## Prove a spec can fail
 
 The convention throughout: after writing a spec for a security property, break
