@@ -29,6 +29,7 @@ jobs:
       # are all configuration rather than content.
       DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
       IDENTITY_HOST: ${{ secrets.IDENTITY_HOST }}
+      IDENTITY_LOGIN_HOSTS: ${{ secrets.IDENTITY_LOGIN_HOSTS }}
       DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
       DEPLOY_REGISTRY_ACCOUNT: ${{ secrets.DEPLOY_REGISTRY_ACCOUNT }}
       # A repo-level classic token with write:packages ONLY -- deliberately not

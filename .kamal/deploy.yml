@@ -27,8 +27,14 @@ servers:
 deploy_timeout: 300
 
 proxy:
+  # Realm login hosts (docs/LOGIN_HOSTS.md) ride on the same proxy route, each
+  # with its own certificate. Comma-separated, from the environment like the
+  # default host: this repository is public. Empty means none.
   hosts:
     - <%= ENV["IDENTITY_HOST"] %>
+<% ENV.fetch("IDENTITY_LOGIN_HOSTS", "").split(",").map(&:strip).reject(&:empty?).each do |login_host| %>
+    - <%= login_host %>
+<% end %>
   ssl: true
   app_port: 3000
   healthcheck:

@@ -49,7 +49,7 @@ Do one realm first, verify it, then the rest.
 1. **DNS.** One wildcard record for the login domain, pointing at this server.
    No record per realm.
 2. **Route and certificate.** Add the realm's host to the deploy's proxy host
-   list and deploy. The proxy issues the host's certificate. Until step 3 the
+   list (the comma-separated `IDENTITY_LOGIN_HOSTS` deploy secret) and deploy. The proxy issues the host's certificate. Until step 3 the
    host simply serves the default behavior, so this step changes nothing for
    users. Check that `https://<host>/up` answers 200 with a valid certificate.
 3. **Switch the realm on** (a data change, no deploy):
