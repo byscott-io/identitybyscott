@@ -19,7 +19,8 @@ class TokenIssuer
     given_name: :first_name,
     family_name: :last_name,
     nickname: :nickname,
-    zoneinfo: :time_zone
+    zoneinfo: :time_zone,
+    locale: :locale
   }.freeze
 
   def initialize(identity:, client:, issuer: nil, session: nil, actor: nil)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_230000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_230000) do
     t.uuid "signup_client_id"
     t.integer "password_policy_revision"
     t.boolean "password_meets_policy"
+    t.string "locale"
     t.index "realm_id, lower((email)::text)", name: "index_identities_on_realm_and_lower_email", unique: true
     t.index ["confirmation_token"], name: "index_identities_on_confirmation_token", unique: true
     t.index ["realm_id"], name: "index_identities_on_realm_id"

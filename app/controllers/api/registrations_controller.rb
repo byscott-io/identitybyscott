@@ -26,7 +26,7 @@ module Api
                with: -> { rate_limited!(retry_after: 1.hour) }
 
     def create
-      identity = realm.identities.new(**signup_params, signup_client: Current.client)
+      identity = realm.identities.new(**signup_params, locale: signup_locale, signup_client: Current.client)
 
       return render_errors(identity) unless identity.save
 
@@ -52,6 +52,18 @@ module Api
     private
 
     SIGNUP_FIELDS = %i[email password first_name last_name].freeze
+
+    # The language the person's browser asks for. An application sends it
+    # explicitly (navigator.language); without that, the browser's own
+    # Accept-Language header says the same thing, since signup is posted from
+    # the browser. An unusable tag is dropped rather than refusing the signup:
+    # nobody should fail to register over a language preference.
+    def signup_locale
+      source = params[:user].presence || params
+      tag = Identity.normalize_locale_tag(source[:locale].presence) ||
+            Identity.locale_from_accept_language(request.headers["Accept-Language"])
+      tag if tag&.match?(Identity::LOCALE_FORMAT) && tag.length <= 35
+    end
 
     # Accepts core's shape -- { user: { email:, password:, ... } } -- as well as
     # a bare top-level body, the same way ProfilesController#profile_params

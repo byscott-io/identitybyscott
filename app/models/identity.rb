@@ -58,6 +58,40 @@ class Identity < ApplicationRecord
   validates :password, confirmation: true, if: :password_required?
 
   before_validation :normalize_email
+  before_validation :normalize_locale
+
+  # A BCP 47 language tag: a 2-3 letter language, then optional script,
+  # region or variant subtags ("en", "es-MX", "zh-Hant-TW"). Only the shape
+  # is checked. Whether a language is supported is each application's
+  # question, and the answer changes as they add translations.
+  LOCALE_FORMAT = /\A[a-z]{2,3}(-[A-Za-z0-9]{2,8})*\z/
+  validates :locale, format: { with: LOCALE_FORMAT }, length: { maximum: 35 }, allow_nil: true
+
+  # The first language of an Accept-Language header ("fr-CA,fr;q=0.9" is
+  # fr-CA), or nil when it names none or only "*".
+  def self.locale_from_accept_language(header)
+    tag = header.to_s.split(",").map { |part| part.split(";").first.to_s.strip }.find { |t| t.present? && t != "*" }
+    normalize_locale_tag(tag)
+  end
+
+  # "ES_mx" and "es-mx" are both es-MX: the language lower-case, a 2-letter
+  # or 3-digit region upper-case, a 4-letter script title-case, the rest as
+  # given. Returns nil for a blank tag.
+  def self.normalize_locale_tag(tag)
+    parts = tag.to_s.strip.tr("_", "-").split("-")
+    return nil if parts.empty?
+
+    [ parts.first.downcase, *parts.drop(1).map { |part| normalize_subtag(part) } ].join("-")
+  end
+
+  def self.normalize_subtag(part)
+    case part
+    when /\A[A-Za-z]{2}\z/, /\A\d{3}\z/ then part.upcase
+    when /\A[A-Za-z]{4}\z/ then part.capitalize
+    else part
+    end
+  end
+  private_class_method :normalize_subtag
 
   # Devise looks an identity up by its authentication_keys GLOBALLY. That is
   # wrong here: email is unique per realm, so a global lookup would find an
@@ -224,6 +258,10 @@ class Identity < ApplicationRecord
       self.password_policy_revision = realm.password_policy_revision
       self.password_meets_policy = realm.password_policy.satisfied_by?(password)
     end
+  end
+
+  def normalize_locale
+    self.locale = self.class.normalize_locale_tag(locale)
   end
 
   def normalize_email

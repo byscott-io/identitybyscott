@@ -70,6 +70,42 @@ RSpec.describe "POST auth/sign_up" do
     end
   end
 
+  describe "the person's language" do
+    let(:realm) { create(:realm, require_email_confirmation: false) }
+
+    def sign_up_with(params: {}, headers: {})
+      post "/api/apps/#{client.client_id}/auth/sign_up",
+           params: { email: "lang@example.com", password: "Correct horse battery staple 1" }.merge(params),
+           headers: { "Origin" => "https://app.example.com" }.merge(headers)
+    end
+
+    def claims
+      JWT.decode(response.parsed_body["access_token"], signing_key.public_key, true, algorithm: "RS256").first
+    end
+
+    it "stores the language the application sends, and puts it on the token" do
+      sign_up_with(params: { user: { email: "lang@example.com", password: "Correct horse battery staple 1", locale: "es-mx" } },
+                   headers: { "Accept-Language" => "fr-FR" })
+
+      expect(Identity.last.locale).to eq("es-MX")
+      expect(claims["locale"]).to eq("es-MX")
+    end
+
+    it "falls back to the browser's Accept-Language" do
+      sign_up_with(headers: { "Accept-Language" => "fr-CA,fr;q=0.9,en;q=0.5" })
+
+      expect(Identity.last.locale).to eq("fr-CA")
+    end
+
+    it "signs the person up anyway when the language is unusable" do
+      sign_up_with(params: { locale: "<nonsense>" })
+
+      expect(response).to have_http_status(:created)
+      expect(Identity.last.locale).to be_nil
+      expect(claims).not_to have_key("locale")
+    end
+  end
+
   context "when the realm DOES require confirmation" do
     let(:realm) { create(:realm, require_email_confirmation: true) }
 
