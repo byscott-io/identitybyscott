@@ -1,15 +1,15 @@
-<% content_for :title, "Password changed" %>
-<% content_for :issuer_label, "Resetting your password at" %>
+<% content_for :title, t("sso.passwords.done.title") %>
+<% content_for :issuer_label, t("sso.issuer_reset") %>
 <%= render "sso/logins/brand" if @client %>
 
 <%#
   No session is started here. The realm session comes only from a password
   typed on the sign-in page, so the way on is to sign in.
 %>
-<p class="notice">Your password has been changed.</p>
+<p class="notice"><%= t("sso.passwords.done.notice") %></p>
 
 <% if @return_url %>
-  <a class="button" href="<%= @return_url %>">Continue to sign in</a>
+  <a class="button" href="<%= @return_url %>"><%= t("sso.passwords.done.continue") %></a>
 <% else %>
-  <p class="hint">Return to the application and sign in with your new password.</p>
+  <p class="hint"><%= t("sso.passwords.done.hint") %></p>
 <% end %>

@@ -1,0 +1,89 @@
+# Every word the hosted pages and this server's mail show (#872). Spanish and
+# French siblings carry the same keys; spec/i18n/locale_parity_spec.rb fails
+# when one lacks a key or a %{placeholder}.
+en:
+  sso:
+    title_default: "Sign in"
+    issuer: "Signing in at"
+    issuer_reset: "Resetting your password at"
+    email: "Email"
+    back_to_sign_in: "Back to sign in"
+    login:
+      password: "Password"
+      submit: "Sign in"
+      forgot: "Forgot password?"
+      errors:
+        invalid: "Incorrect email or password."
+        locked: "This account is locked. Check your email for unlock instructions."
+        unconfirmed: "Confirm your email address before signing in."
+        not_granted: "This account has not been enabled for this application."
+        other: "Something went wrong. Please try again."
+    mfa:
+      rejected: "That code was not accepted."
+      code: "Authentication code"
+      submit: "Verify"
+      hint: "Enter the code from your authenticator app, or a backup code."
+    expired:
+      error: "This sign-in request has expired."
+      hint: "Return to the application and try again."
+    stale:
+      error: "This form is no longer valid."
+      hint: "Return to the application and sign in again."
+    throttled: "Too many attempts. Please wait a minute and try again."
+    passwords:
+      bad_link:
+        title: "Link expired"
+        error: "This reset link is invalid or has expired."
+        send_new: "Send a new link"
+        hint: "Return to the application and choose \"Forgot password?\" again."
+      done:
+        title: "Password changed"
+        notice: "Your password has been changed."
+        continue: "Continue to sign in"
+        hint: "Return to the application and sign in with your new password."
+      edit:
+        title: "Set a new password"
+        mismatch: "The two passwords do not match."
+        unusable: "That password cannot be used."
+        password: "New password"
+        confirmation: "Confirm new password"
+        submit: "Set password"
+      new:
+        title: "Reset password"
+        heading: "Reset your password"
+        hint: "Enter your email address and we will send you a link to set a new password."
+        submit: "Send reset link"
+      sent:
+        title: "Check your email"
+        notice: "If an account exists for that address, a link to reset your password is on its way. It expires in a few hours."
+        hint: "Nothing arrived? Check your spam folder, or try again in a few minutes."
+      unknown_client:
+        title: "Reset password"
+        error: "This page needs to be opened from an application's sign-in page."
+        hint: "Return to the application and choose \"Forgot password?\" there."
+  identity_mailer:
+    confirmation_instructions:
+      subject: "Confirm your email address"
+      body: "Confirm your email address to finish setting up your account."
+    reset_password_instructions:
+      subject: "Reset your password"
+      body: "Someone asked to reset the password for this address. If it was not you, ignore this message."
+    unlock_instructions:
+      subject: "Unlock your account"
+      body: "Your account was locked after too many failed sign-in attempts."
+    existing_account:
+      subject: "Someone tried to create an account with your email"
+      body: "Someone tried to create an account with this email address. If it was you, you already have one: you can sign in, or reset your password."
+  password_policy:
+    violations:
+      min_length: "must be at least %{count} characters"
+      require_lower: "must include a lowercase letter"
+      require_upper: "must include an uppercase letter"
+      require_digit: "must include a number"
+      require_symbol: "must include a symbol"
+    descriptions:
+      min_length: "At least %{count} characters"
+      require_lower: "A lowercase letter"
+      require_upper: "An uppercase letter"
+      require_digit: "A number"
+      require_symbol: "A symbol"

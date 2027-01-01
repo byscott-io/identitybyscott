@@ -98,4 +98,21 @@ RSpec.describe IdentityMailer do
       expect(mail.from).to eq([ Devise.mailer_sender ])
     end
   end
+
+  # Mail goes from a job with no browser to ask, so it follows the language
+  # stored on the identity, then US English.
+  describe "language" do
+    it "writes in the identity's stored language" do
+      identity.update!(locale: "fr-CA")
+      mail = described_class.reset_password_instructions(identity, "tok", client: client)
+      expect(mail.subject).to eq("Réinitialisez votre mot de passe")
+      expect(mail.text_part.body.to_s).to include("Si ce n'était pas vous")
+      expect(mail.html_part.body.to_s).to include('<html lang="fr">')
+    end
+
+    it "writes in US English for a language it does not have" do
+      identity.update!(locale: "de")
+      expect(described_class.unlock_instructions(identity, "tok", client: client).subject).to eq("Unlock your account")
+    end
+  end
 end

@@ -12,7 +12,9 @@ class IdentityMailer < ApplicationMailer
     @client = opts[:client]
     @url = app_url_for(identity, :confirmation, token)
 
-    mail to: identity.email, from: sender_for(identity), subject: "Confirm your email address"
+    I18n.with_locale(language_for(identity)) do
+      mail to: identity.email, from: sender_for(identity), subject: t("identity_mailer.confirmation_instructions.subject")
+    end
   end
 
   def reset_password_instructions(identity, token, opts = {})
@@ -20,7 +22,9 @@ class IdentityMailer < ApplicationMailer
     @client = opts[:client]
     @url = hosted_url(:sso_password_reset_link_path, identity, token: token)
 
-    mail to: identity.email, from: sender_for(identity), subject: "Reset your password"
+    I18n.with_locale(language_for(identity)) do
+      mail to: identity.email, from: sender_for(identity), subject: t("identity_mailer.reset_password_instructions.subject")
+    end
   end
 
   def unlock_instructions(identity, token, opts = {})
@@ -28,7 +32,9 @@ class IdentityMailer < ApplicationMailer
     @client = opts[:client]
     @url = app_url_for(identity, :unlock, token)
 
-    mail to: identity.email, from: sender_for(identity), subject: "Unlock your account"
+    I18n.with_locale(language_for(identity)) do
+      mail to: identity.email, from: sender_for(identity), subject: t("identity_mailer.unlock_instructions.subject")
+    end
   end
 
   # Sent when someone tries to sign up with an address that already has an
@@ -43,10 +49,19 @@ class IdentityMailer < ApplicationMailer
     @client = client
     @url = hosted_url(:sso_password_forgot_path, identity)
 
-    mail to: identity.email, from: sender_for(identity), subject: "Someone tried to create an account with your email"
+    I18n.with_locale(language_for(identity)) do
+      mail to: identity.email, from: sender_for(identity), subject: t("identity_mailer.existing_account.subject")
+    end
   end
 
   private
+
+  # Mail goes out from a job, with no browser to ask, so it follows the
+  # language stored on the identity (set from the browser at signup), then US
+  # English. See PageLanguage.
+  def language_for(identity)
+    PageLanguage.pick(identity.locale)
+  end
 
   CONVENTIONAL_PATHS = {
     confirmation: "/confirm-email?token={token}",

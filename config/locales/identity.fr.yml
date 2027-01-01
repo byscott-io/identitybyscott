@@ -1,0 +1,87 @@
+# French (France, vous) for identity.en.yml.
+fr:
+  sso:
+    title_default: "Connexion"
+    issuer: "Connexion sur"
+    issuer_reset: "Réinitialisation de votre mot de passe sur"
+    email: "Adresse e-mail"
+    back_to_sign_in: "Retour à la connexion"
+    login:
+      password: "Mot de passe"
+      submit: "Se connecter"
+      forgot: "Mot de passe oublié ?"
+      errors:
+        invalid: "Adresse e-mail ou mot de passe incorrect."
+        locked: "Ce compte est verrouillé. Consultez vos e-mails pour savoir comment le déverrouiller."
+        unconfirmed: "Confirmez votre adresse e-mail avant de vous connecter."
+        not_granted: "Ce compte n'a pas été activé pour cette application."
+        other: "Une erreur s'est produite. Veuillez réessayer."
+    mfa:
+      rejected: "Ce code n'a pas été accepté."
+      code: "Code d'authentification"
+      submit: "Vérifier"
+      hint: "Saisissez le code de votre application d'authentification, ou un code de secours."
+    expired:
+      error: "Cette demande de connexion a expiré."
+      hint: "Revenez à l'application et réessayez."
+    stale:
+      error: "Ce formulaire n'est plus valide."
+      hint: "Revenez à l'application et reconnectez-vous."
+    throttled: "Trop de tentatives. Patientez une minute, puis réessayez."
+    passwords:
+      bad_link:
+        title: "Lien expiré"
+        error: "Ce lien de réinitialisation n'est pas valide ou a expiré."
+        send_new: "Envoyer un nouveau lien"
+        hint: "Revenez à l'application et choisissez de nouveau « Mot de passe oublié ? »."
+      done:
+        title: "Mot de passe modifié"
+        notice: "Votre mot de passe a été modifié."
+        continue: "Continuer vers la connexion"
+        hint: "Revenez à l'application et connectez-vous avec votre nouveau mot de passe."
+      edit:
+        title: "Choisir un nouveau mot de passe"
+        mismatch: "Les deux mots de passe ne correspondent pas."
+        unusable: "Ce mot de passe ne peut pas être utilisé."
+        password: "Nouveau mot de passe"
+        confirmation: "Confirmer le nouveau mot de passe"
+        submit: "Enregistrer le mot de passe"
+      new:
+        title: "Réinitialiser le mot de passe"
+        heading: "Réinitialiser votre mot de passe"
+        hint: "Saisissez votre adresse e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe."
+        submit: "Envoyer le lien"
+      sent:
+        title: "Consultez vos e-mails"
+        notice: "Si un compte existe pour cette adresse, un lien de réinitialisation est en route. Il expire dans quelques heures."
+        hint: "Rien reçu ? Vérifiez vos courriers indésirables, ou réessayez dans quelques minutes."
+      unknown_client:
+        title: "Réinitialiser le mot de passe"
+        error: "Cette page doit être ouverte depuis la page de connexion d'une application."
+        hint: "Revenez à l'application et choisissez « Mot de passe oublié ? » depuis celle-ci."
+  identity_mailer:
+    confirmation_instructions:
+      subject: "Confirmez votre adresse e-mail"
+      body: "Confirmez votre adresse e-mail pour terminer la création de votre compte."
+    reset_password_instructions:
+      subject: "Réinitialisez votre mot de passe"
+      body: "Quelqu'un a demandé à réinitialiser le mot de passe de cette adresse. Si ce n'était pas vous, ignorez ce message."
+    unlock_instructions:
+      subject: "Déverrouillez votre compte"
+      body: "Votre compte a été verrouillé après trop de tentatives de connexion infructueuses."
+    existing_account:
+      subject: "Quelqu'un a essayé de créer un compte avec votre adresse e-mail"
+      body: "Quelqu'un a essayé de créer un compte avec cette adresse e-mail. Si c'était vous, vous en avez déjà un : vous pouvez vous connecter ou réinitialiser votre mot de passe."
+  password_policy:
+    violations:
+      min_length: "doit contenir au moins %{count} caractères"
+      require_lower: "doit contenir une lettre minuscule"
+      require_upper: "doit contenir une lettre majuscule"
+      require_digit: "doit contenir un chiffre"
+      require_symbol: "doit contenir un symbole"
+    descriptions:
+      min_length: "Au moins %{count} caractères"
+      require_lower: "Une lettre minuscule"
+      require_upper: "Une lettre majuscule"
+      require_digit: "Un chiffre"
+      require_symbol: "Un symbole"

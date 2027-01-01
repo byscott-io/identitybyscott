@@ -11,12 +11,12 @@
   Its custom properties come from ThemeCss, which re-validates every value.
 %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= I18n.locale %>">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title><%= [ @theme && @theme[:display_name], content_for(:title).presence || "Sign in" ].compact.join(" · ") %></title>
+    <title><%= [ @theme && @theme[:display_name], content_for(:title).presence || t("sso.title_default") ].compact.join(" · ") %></title>
 
     <style nonce="<%= style_nonce %>">
       <%= ThemeCss.new(@theme || Theme::DEFAULTS).to_s %>
@@ -135,7 +135,7 @@
         address bar is the real assurance -- this is a reminder that it is worth
         looking at, and the reason an embedded form could never be trusted.
       %>
-      <p class="issuer"><%= content_for(:issuer_label).presence || "Signing in at" %> <%= request.host %></p>
+      <p class="issuer"><%= content_for(:issuer_label).presence || t("sso.issuer") %> <%= request.host %></p>
     </main>
   </body>
 </html>

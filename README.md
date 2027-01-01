@@ -145,6 +145,14 @@ Running. What works:
   *and* automatic expiry, because lockable alone hands an attacker a
   lockout denial-of-service against a central server.
 - **Confirmable**, per realm, defaulting to on.
+- **Languages.** The hosted pages and this server's mail come in US English,
+  Spanish and French. A page follows OIDC's `ui_locales`, which an application
+  passes to `/sso/authorize` and which rides inside the signed redirect, then
+  the browser's `Accept-Language`, then English; discovery lists them as
+  `ui_locales_supported`. Mail, sent from a job with no browser to ask,
+  follows the identity's stored `locale`. No cookie, session or script is
+  involved. The wording lives in `config/locales/identity.*.yml`, and a parity
+  spec fails when a language lacks a key or a placeholder.
 - **Rate limiting** on sign-in, sign-up, password reset and confirmation resend,
   keyed on IP *and* email -- either alone is sidestepped by rotating the other.
   Signup is paired the same way rather than limited by IP alone, because a

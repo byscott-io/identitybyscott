@@ -73,26 +73,15 @@ class PasswordPolicy
     RULES.index_with { |rule| public_send(rule) }
   end
 
-  MESSAGES = {
-    "min_length" => ->(policy) { "must be at least #{policy.min_length} characters" },
-    "require_lower" => ->(_) { "must include a lowercase letter" },
-    "require_upper" => ->(_) { "must include an uppercase letter" },
-    "require_digit" => ->(_) { "must include a number" },
-    "require_symbol" => ->(_) { "must include a symbol" }
-  }.freeze
-
+  # Worded in config/locales/identity.*.yml, in the language of the request.
   def message_for(violation)
-    MESSAGES.fetch(violation).call(self)
+    I18n.t("password_policy.violations.#{violation}", count: min_length)
   end
 
   # Plain-language requirements, for the hosted reset page, which has no script
   # and so cannot show a live checklist.
   def descriptions
-    lines = [ "At least #{min_length} characters" ]
-    lines << "A lowercase letter" if require_lower
-    lines << "An uppercase letter" if require_upper
-    lines << "A number" if require_digit
-    lines << "A symbol" if require_symbol
-    lines
+    rules = [ "min_length", *PATTERNS.keys.map(&:to_s).select { |rule| public_send(rule) } ]
+    rules.map { |rule| I18n.t("password_policy.descriptions.#{rule}", count: min_length) }
   end
 end

@@ -1,0 +1,87 @@
+# Spanish (neutral Latin American, tú) for identity.en.yml.
+es:
+  sso:
+    title_default: "Iniciar sesión"
+    issuer: "Iniciando sesión en"
+    issuer_reset: "Restableciendo tu contraseña en"
+    email: "Correo electrónico"
+    back_to_sign_in: "Volver a iniciar sesión"
+    login:
+      password: "Contraseña"
+      submit: "Iniciar sesión"
+      forgot: "¿Olvidaste tu contraseña?"
+      errors:
+        invalid: "Correo electrónico o contraseña incorrectos."
+        locked: "Esta cuenta está bloqueada. Revisa tu correo para ver cómo desbloquearla."
+        unconfirmed: "Confirma tu correo electrónico antes de iniciar sesión."
+        not_granted: "Esta cuenta no está habilitada para esta aplicación."
+        other: "Algo salió mal. Inténtalo de nuevo."
+    mfa:
+      rejected: "No se aceptó ese código."
+      code: "Código de autenticación"
+      submit: "Verificar"
+      hint: "Ingresa el código de tu aplicación de autenticación o un código de respaldo."
+    expired:
+      error: "Esta solicitud de inicio de sesión venció."
+      hint: "Vuelve a la aplicación e inténtalo de nuevo."
+    stale:
+      error: "Este formulario ya no es válido."
+      hint: "Vuelve a la aplicación e inicia sesión de nuevo."
+    throttled: "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+    passwords:
+      bad_link:
+        title: "Enlace vencido"
+        error: "Este enlace para restablecer la contraseña no es válido o ya venció."
+        send_new: "Enviar un enlace nuevo"
+        hint: "Vuelve a la aplicación y elige \"¿Olvidaste tu contraseña?\" de nuevo."
+      done:
+        title: "Contraseña cambiada"
+        notice: "Tu contraseña se cambió."
+        continue: "Continuar para iniciar sesión"
+        hint: "Vuelve a la aplicación e inicia sesión con tu nueva contraseña."
+      edit:
+        title: "Crea una contraseña nueva"
+        mismatch: "Las dos contraseñas no coinciden."
+        unusable: "No se puede usar esa contraseña."
+        password: "Contraseña nueva"
+        confirmation: "Confirma la contraseña nueva"
+        submit: "Guardar contraseña"
+      new:
+        title: "Restablecer contraseña"
+        heading: "Restablece tu contraseña"
+        hint: "Ingresa tu correo electrónico y te enviaremos un enlace para crear una contraseña nueva."
+        submit: "Enviar enlace"
+      sent:
+        title: "Revisa tu correo"
+        notice: "Si existe una cuenta con esa dirección, te enviamos un enlace para restablecer tu contraseña. Vence en unas horas."
+        hint: "¿No llegó nada? Revisa tu carpeta de spam o inténtalo de nuevo en unos minutos."
+      unknown_client:
+        title: "Restablecer contraseña"
+        error: "Esta página debe abrirse desde la página de inicio de sesión de una aplicación."
+        hint: "Vuelve a la aplicación y elige \"¿Olvidaste tu contraseña?\" allí."
+  identity_mailer:
+    confirmation_instructions:
+      subject: "Confirma tu correo electrónico"
+      body: "Confirma tu correo electrónico para terminar de configurar tu cuenta."
+    reset_password_instructions:
+      subject: "Restablece tu contraseña"
+      body: "Alguien pidió restablecer la contraseña de esta dirección. Si no fuiste tú, ignora este mensaje."
+    unlock_instructions:
+      subject: "Desbloquea tu cuenta"
+      body: "Tu cuenta se bloqueó después de demasiados intentos fallidos de inicio de sesión."
+    existing_account:
+      subject: "Alguien intentó crear una cuenta con tu correo"
+      body: "Alguien intentó crear una cuenta con esta dirección de correo. Si fuiste tú, ya tienes una: puedes iniciar sesión o restablecer tu contraseña."
+  password_policy:
+    violations:
+      min_length: "debe tener al menos %{count} caracteres"
+      require_lower: "debe incluir una letra minúscula"
+      require_upper: "debe incluir una letra mayúscula"
+      require_digit: "debe incluir un número"
+      require_symbol: "debe incluir un símbolo"
+    descriptions:
+      min_length: "Al menos %{count} caracteres"
+      require_lower: "Una letra minúscula"
+      require_upper: "Una letra mayúscula"
+      require_digit: "Un número"
+      require_symbol: "Un símbolo"

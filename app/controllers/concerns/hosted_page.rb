@@ -16,6 +16,7 @@ module HostedPage
     # action is covered by Rails' own before_action rather than by each one
     # remembering to check. A refused token raises InvalidAuthenticityToken.
     include DoubleSubmitCsrf
+    include ChoosesLanguage
 
     layout "sso"
 
@@ -64,7 +65,11 @@ module HostedPage
   # without naming CSRF to whoever sent it.
   def render_stale_form
     @theme = Theme::DEFAULTS
-    render "sso/logins/stale", status: :unprocessable_content
+    # rescue_from renders outside the action's callbacks, so outside
+    # ChoosesLanguage's around_action: choose again here.
+    I18n.with_locale(chosen_language) do
+      render "sso/logins/stale", status: :unprocessable_content
+    end
   end
 
   def too_many_requests

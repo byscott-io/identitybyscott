@@ -41,6 +41,13 @@ module Identitybyscott
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # The hosted pages and mail in these languages (#872); PageLanguage picks
+    # one per request. A key missing from a translation falls back to English,
+    # which spec/i18n/locale_parity_spec.rb stops from happening unnoticed.
+    config.i18n.available_locales = %i[en es fr]
+    config.i18n.default_locale = :en
+    config.i18n.fallbacks = [ :en ]
+
     # api_only omits the cookie middleware. It is added back for ONE cookie --
     # the single sign-on session, see SsoCookie -- and the middleware is the
     # whole of what comes back: no session store, no flash, no CSRF token.

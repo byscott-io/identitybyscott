@@ -1,13 +1,13 @@
-<% content_for :title, "Set a new password" %>
-<% content_for :issuer_label, "Resetting your password at" %>
+<% content_for :title, t("sso.passwords.edit.title") %>
+<% content_for :issuer_label, t("sso.issuer_reset") %>
 <%= render "sso/logins/brand" if @client %>
 
-<h2>Set a new password</h2>
+<h2><%= t("sso.passwords.edit.title") %></h2>
 
 <% if @error == :mismatch %>
-  <p class="error">The two passwords do not match.</p>
+  <p class="error"><%= t("sso.passwords.edit.mismatch") %></p>
 <% elsif @error == :invalid_password %>
-  <p class="error"><%= Array(@messages).join(" ").presence || "That password cannot be used." %></p>
+  <p class="error"><%= Array(@messages).join(" ").presence || t("sso.passwords.edit.unusable") %></p>
 <% end %>
 
 <form method="post" action="<%= sso_password_reset_path(client_query) %>">
@@ -15,7 +15,7 @@
   <input type="hidden" name="authenticity_token" value="<%= login_csrf_token %>">
   <input type="hidden" name="token" value="<%= @token %>">
 
-  <label for="password">New password</label>
+  <label for="password"><%= t("sso.passwords.edit.password") %></label>
   <%# No script on this page, so the realm's rules are listed rather than
       checked live. The server checks them on submit either way. %>
   <% if (policy = @client&.realm&.password_policy) %>
@@ -28,8 +28,8 @@
   <input type="password" id="password" name="password" autocomplete="new-password" required autofocus
          <% if policy %>minlength="<%= policy.min_length %>" aria-describedby="password-requirements"<% end %>>
 
-  <label for="password_confirmation">Confirm new password</label>
+  <label for="password_confirmation"><%= t("sso.passwords.edit.confirmation") %></label>
   <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" required>
 
-  <button type="submit">Set password</button>
+  <button type="submit"><%= t("sso.passwords.edit.submit") %></button>
 </form>
