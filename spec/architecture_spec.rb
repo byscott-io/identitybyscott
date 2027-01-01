@@ -297,7 +297,7 @@ RSpec.describe "architectural rules" do
     # these. Renaming one silently stops a consuming application seeing a name.
     it "uses the OIDC standard profile claim names" do
       expect(TokenIssuer::PROFILE_CLAIMS.keys)
-        .to eq(%i[email given_name family_name nickname zoneinfo])
+        .to eq(%i[email given_name family_name nickname zoneinfo locale])
     end
   end
 

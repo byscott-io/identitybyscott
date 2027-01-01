@@ -116,6 +116,23 @@ RSpec.describe "profile, password change and backup-code status" do
       expect(identity.time_zone).to eq("America/New_York")
     end
 
+    it "changes the language and reports it back" do
+      put "/api/apps/#{client.client_id}/auth/profile",
+          params: { user: { locale: "fr_ca" } }, headers: authed
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["user"]["locale"]).to eq("fr-CA")
+      expect(identity.reload.locale).to eq("fr-CA")
+    end
+
+    it "refuses a language that is not a language tag" do
+      put "/api/apps/#{client.client_id}/auth/profile",
+          params: { user: { locale: "en US; drop" } }, headers: authed
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(identity.reload.locale).to be_nil
+    end
+
     it "accepts a bare body too, for a client that is not corebyscott" do
       put "/api/apps/#{client.client_id}/auth/profile",
           params: { last_name: "Byron" }, headers: authed

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Api
-  # The fields this server owns: name, nickname, time zone, phone and the email
+  # The fields this server owns: name, nickname, time zone, language, phone and the email
   # address itself. Everything else about a person -- their role, which
   # organization they are acting in, their notification preferences -- belongs to
   # the application and is not reachable here.
@@ -10,7 +10,7 @@ module Api
     # mfa_*, failed_attempts, locked_at, signup_client_id. Several of those would
     # be privilege escalation if a client could set them -- confirming your own
     # address, clearing your own lock, or moving yourself into another realm.
-    PERMITTED = %i[first_name last_name nickname time_zone phone email].freeze
+    PERMITTED = %i[first_name last_name nickname time_zone locale phone email].freeze
 
     def update
       attributes = profile_params
@@ -56,6 +56,7 @@ module Api
         last_name: identity.last_name,
         nickname: identity.nickname,
         time_zone: identity.time_zone,
+        locale: identity.locale,
         phone: identity.phone
       }
     end

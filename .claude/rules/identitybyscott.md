@@ -167,7 +167,8 @@ someone is acting in. A guessed container claim is a cross-tenant data leak
 rather than an error. The application resolves that itself after mapping `sub`.
 
 Claim names are the integration contract with the client library and must not be
-renamed casually: `email`, `given_name`, `family_name`, `nickname`, `zoneinfo`.
+renamed casually: `email`, `given_name`, `family_name`, `nickname`, `zoneinfo`,
+`locale`.
 
 ## Emailed links: password pages here, everything else in the APPLICATION
 
